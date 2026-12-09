@@ -36,6 +36,8 @@ export default function DonutChart({ chart, rows, classifications }: ChartProps)
   if (data.length === 0) return <EmptyChart />
 
   const total = data.reduce((s, d) => s + d.value, 0)
+  const sliceLabel = (v: number) =>
+    `${fmtValue(v, unit, intl, t.notAvailable)} (${((v / total) * 100).toFixed(1)}%)`
 
   return (
     <div className="rounded-lg border border-dome-border bg-dome-surface p-4 shadow-sm">
@@ -56,16 +58,18 @@ export default function DonutChart({ chart, rows, classifications }: ChartProps)
             dataKey="value"
             paddingAngle={2}
           >
-            {data.map((_, i) => (
-              <Cell key={i} fill={DOME_PALETTE[i % DOME_PALETTE.length]} />
+            {data.map((d, i) => (
+              <Cell
+                key={i}
+                fill={DOME_PALETTE[i % DOME_PALETTE.length]}
+                // Each sector is an SVG path with role="img": name it for screen readers.
+                aria-label={`${d.name}: ${sliceLabel(d.value)}`}
+              />
             ))}
           </Pie>
           <Tooltip
             {...TOOLTIP_STYLE}
-            formatter={(v: number, name: string) => [
-              `${fmtValue(v, unit, intl, t.notAvailable)} (${((v / total) * 100).toFixed(1)}%)`,
-              name,
-            ]}
+            formatter={(v: number, name: string) => [sliceLabel(v), name]}
           />
           <Legend
             iconType="circle"

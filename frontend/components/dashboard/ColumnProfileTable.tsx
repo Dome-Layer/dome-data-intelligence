@@ -11,7 +11,7 @@ interface ColumnProfileTableProps {
 }
 
 const TYPE_COLOURS: Record<string, string> = {
-  date:             'text-dome-accent bg-dome-accent-subtle ring-dome-border-accent',
+  date:             'text-dome-text-accent bg-dome-accent-subtle ring-dome-border-accent',
   ordered_category: 'text-dome-muted bg-dome-elevated ring-dome-border',
   category:         'text-dome-warning bg-dome-warning-subtle ring-dome-warning-border',
   metric:           'text-dome-success bg-dome-success-subtle ring-dome-success-border',
@@ -71,7 +71,7 @@ export default function ColumnProfileTable({
       <div className="flex justify-end">
         <button
           onClick={downloadCSV}
-          className="rounded border border-dome-border px-3 py-1 text-xs text-dome-muted hover:border-dome-border-accent hover:text-dome-accent"
+          className="rounded border border-dome-border px-3 py-1 text-xs text-dome-muted hover:border-dome-border-accent hover:text-dome-text-accent"
         >
           {t.columnProfile.download}
         </button>

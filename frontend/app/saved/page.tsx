@@ -190,7 +190,7 @@ export default function SavedPage() {
           <p style={{ fontSize: "var(--text-body-sm)", color: "var(--color-text-secondary)", marginBottom: "16px" }}>
             {t.saved.empty}
           </p>
-          <Link href="/" style={{ color: "var(--color-accent)", fontSize: "var(--text-body-sm)", textDecoration: "none" }}>
+          <Link href="/" style={{ color: "var(--color-text-accent)", fontSize: "var(--text-body-sm)", textDecoration: "none" }}>
             {t.saved.upload}
           </Link>
         </div>

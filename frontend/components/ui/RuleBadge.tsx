@@ -25,13 +25,13 @@ export default function RuleBadge({
       className={[
         'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs',
         triggered
-          ? 'bg-dome-accent-subtle text-dome-accent ring-1 ring-dome-border-accent'
+          ? 'bg-dome-accent-subtle text-dome-text-accent ring-1 ring-dome-border-accent'
           : 'bg-dome-elevated text-dome-muted ring-1 ring-dome-border',
         className,
       ].join(' ')}
     >
       {label}
-      <span className={['font-mono text-[10px]', triggered ? 'text-dome-accent/60' : 'text-dome-tertiary'].join(' ')}>
+      <span className={['font-mono text-[10px]', triggered ? 'text-dome-text-accent' : 'text-dome-tertiary'].join(' ')}>
         {ruleId}
       </span>
     </span>

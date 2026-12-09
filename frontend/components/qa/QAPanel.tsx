@@ -196,7 +196,7 @@ export default function QAPanel({ sessionId, columnSummary, classifications, dat
           className="flex w-full items-center justify-between bg-dome-elevated px-4 py-4"
         >
           <span className="flex items-center gap-2 text-sm font-semibold text-dome-text">
-            <svg className="h-4 w-4 text-dome-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="h-4 w-4 text-dome-text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
             </svg>
             {t.qa.title}

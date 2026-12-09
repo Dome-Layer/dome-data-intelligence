@@ -35,7 +35,7 @@ export default function QAMessage({
             {columnsReferenced.map((col) => (
               <span
                 key={col}
-                className="rounded px-1.5 py-0.5 font-mono text-[10px] text-dome-accent ring-1 ring-dome-border-accent"
+                className="rounded px-1.5 py-0.5 font-mono text-[10px] text-dome-text-accent ring-1 ring-dome-border-accent"
               >
                 {col}
               </span>

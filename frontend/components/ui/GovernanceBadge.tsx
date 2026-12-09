@@ -13,7 +13,7 @@ const HIL_COLOURS: Record<string, string> = {
   not_required:  'text-dome-success',
   recommended:   'text-dome-warning',
   required:      'text-dome-error',
-  completed:     'text-dome-accent',
+  completed:     'text-dome-text-accent',
 }
 
 export default function GovernanceBadge({

@@ -105,7 +105,7 @@ function MultiSelect({ allValues, selected, onChange, isHighlighted }: MultiSele
         className={[
           'flex w-full items-center justify-between gap-1 rounded border px-2 py-0.5 font-mono text-xs',
           selected.size > 0
-            ? 'border-dome-accent text-dome-accent'
+            ? 'border-dome-accent text-dome-text-accent'
             : 'border-dome-border text-dome-muted hover:border-dome-border-accent',
           isHighlighted ? 'bg-dome-accent-subtle/20' : 'bg-dome-elevated',
         ].join(' ')}
@@ -365,7 +365,7 @@ export default function DataTable({
           {showCsvDownload && (
             <button
               onClick={downloadCSV}
-              className="rounded border border-dome-border px-3 py-1 text-xs text-dome-muted hover:border-dome-border-accent hover:text-dome-accent"
+              className="rounded border border-dome-border px-3 py-1 text-xs text-dome-muted hover:border-dome-border-accent hover:text-dome-text-accent"
             >
               {hasActiveFilters ? t.table.downloadFiltered : t.table.download}
             </button>
@@ -395,7 +395,7 @@ export default function DataTable({
                       'cursor-pointer select-none whitespace-nowrap px-3 py-2 text-left font-mono text-xs font-medium',
                       'hover:text-dome-text',
                       isHighlighted
-                        ? 'border-b-2 border-dome-accent text-dome-accent'
+                        ? 'border-b-2 border-dome-accent text-dome-text-accent'
                         : 'text-dome-muted',
                     ].join(' ')}
                   >
