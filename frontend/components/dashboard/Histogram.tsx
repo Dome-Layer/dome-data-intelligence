@@ -10,25 +10,27 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import RuleBadge from '@/components/ui/RuleBadge'
-import { AXIS_TICK, GRID_PROPS, TOOLTIP_STYLE } from './types'
+import { AXIS_TICK, GRID_PROPS, TOOLTIP_STYLE, fmtAxis } from './types'
 import EmptyChart from './EmptyChart'
 import type { ChartProps } from './types'
 import { chartTitle, useIntlLocale, useT } from '@/lib/i18n'
 
 const BIN_COUNT = 10
 
-function computeBins(values: number[]): { label: string; count: number }[] {
+/** Ten equal-width bins, each labelled in the viewer's language ("40,1K bis 67,9K"). */
+export function computeBins(
+  values: number[],
+  range: (from: string, to: string) => string,
+  locale = 'en-GB',
+): { label: string; count: number }[] {
   if (values.length === 0) return []
   const min = Math.min(...values)
   const max = Math.max(...values)
-  if (min === max) return [{ label: String(min), count: values.length }]
+  if (min === max) return [{ label: fmtAxis(min, locale), count: values.length }]
 
   const binSize = (max - min) / BIN_COUNT
-  const fmt = (n: number) =>
-    Math.abs(n) >= 1000 ? `${+(n / 1000).toFixed(1)}K` : n.toFixed(n % 1 === 0 ? 0 : 1)
-
   const bins = Array.from({ length: BIN_COUNT }, (_, i) => ({
-    label: `${fmt(min + i * binSize)} to ${fmt(min + (i + 1) * binSize)}`,
+    label: range(fmtAxis(min + i * binSize, locale), fmtAxis(min + (i + 1) * binSize, locale)),
     count: 0,
   }))
   for (const v of values) {
@@ -50,7 +52,7 @@ export default function Histogram({ chart, rows, classifications }: ChartProps) 
 
   if (values.length === 0) return <EmptyChart />
 
-  const bins = computeBins(values)
+  const bins = computeBins(values, t.charts.binRange, intl)
 
   return (
     <div className="rounded-lg border border-dome-border bg-dome-surface p-4 shadow-sm">

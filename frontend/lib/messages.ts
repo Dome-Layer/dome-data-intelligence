@@ -109,6 +109,7 @@ const en = {
     'R-07': { name: 'Scatter plot', desc: 'Correlation between metrics' },
   } as Record<RuleId, { name: string; desc: string }>,
   charts: {
+    binRange: (from: string, to: string) => `${from} to ${to}`,
     kind: {
       line: 'Line Chart',
       bar: 'Bar Chart',
@@ -274,6 +275,7 @@ const it: Messages = {
     'R-07': { name: 'Grafico a dispersione', desc: 'Correlazione tra metriche' },
   },
   charts: {
+    binRange: (from, to) => `da ${from} a ${to}`,
     kind: {
       line: 'Grafico a linee',
       bar: 'Grafico a barre',
@@ -436,6 +438,7 @@ const nl: Messages = {
     'R-07': { name: 'Spreidingsdiagram', desc: 'Samenhang tussen metrieken' },
   },
   charts: {
+    binRange: (from, to) => `${from} tot ${to}`,
     kind: {
       line: 'Lijngrafiek',
       bar: 'Staafgrafiek',
@@ -598,6 +601,7 @@ const de: Messages = {
     'R-07': { name: 'Streudiagramm', desc: 'Zusammenhang zwischen Kennzahlen' },
   },
   charts: {
+    binRange: (from, to) => `${from} bis ${to}`,
     kind: {
       line: 'Liniendiagramm',
       bar: 'Balkendiagramm',
