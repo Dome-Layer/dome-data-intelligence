@@ -108,3 +108,12 @@ describe('describeError', () => {
     expect(describeError(MESSAGES.en, 'boom', 'fallback')).toBe('fallback')
   })
 })
+
+describe('histogram bins', () => {
+  it('label each range in the viewer language', async () => {
+    const { computeBins } = await import('@/components/dashboard/Histogram')
+    const bins = computeBins([40065, 318069], MESSAGES.de.charts.binRange, 'de-DE')
+    expect(bins[0].label).toBe('40,1K bis 67,9K')
+    expect(computeBins([1, 2], MESSAGES.en.charts.binRange)[0].label).toBe('1 to 1.1')
+  })
+})
