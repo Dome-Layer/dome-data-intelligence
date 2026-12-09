@@ -37,7 +37,7 @@ export default function DonutChart({ chart, rows, classifications }: ChartProps)
 
   const total = data.reduce((s, d) => s + d.value, 0)
   const sliceLabel = (v: number) =>
-    `${fmtValue(v, unit, intl, t.notAvailable)} (${((v / total) * 100).toFixed(1)}%)`
+    `${fmtValue(v, unit, intl, t.notAvailable)} (${(v / total).toLocaleString(intl, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })})`
 
   return (
     <div className="rounded-lg border border-dome-border bg-dome-surface p-4 shadow-sm">
