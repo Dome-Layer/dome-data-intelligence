@@ -32,6 +32,7 @@ def build_dashboard_governance(
     row_count: int,
     filename: str,
     user_id: Optional[str] = None,
+    output_language: str = "en",
 ) -> GovernanceEvent:
     rules_triggered = sorted({c.rule_id for c in charts})
     col_count = len(classifications)
@@ -64,6 +65,8 @@ def build_dashboard_governance(
             "chart_count": chart_count,
             "row_count": row_count,
             "filename": filename,
+            # The language the person read the notes in, for the auditor.
+            "output_language": output_language,
         },
     )
 
@@ -75,6 +78,7 @@ def build_qa_governance(
     history_turns: int,
     confidence: float,
     user_id: Optional[str] = None,
+    output_language: str = "en",
 ) -> GovernanceEvent:
     input_hash = hash_input_dict({"session_id": session_id, "question": question})
 
@@ -96,6 +100,7 @@ def build_qa_governance(
             "question_length": len(question),
             "columns_referenced": columns_referenced,
             "history_turns": history_turns,
+            "output_language": output_language,
         },
     )
 

@@ -123,7 +123,7 @@ interface ExcelParseResult {
 async function parseExcel(file: File): Promise<ExcelParseResult> {
   const buffer = await file.arrayBuffer()
   const workbook = XLSX.read(new Uint8Array(buffer), { type: 'array', cellDates: true })
-  if (workbook.SheetNames.length === 0) throw new Error('Workbook contains no sheets')
+  if (workbook.SheetNames.length === 0) throw new ParseError('noSheets', 'Workbook contains no sheets')
 
   // Parse every non-empty sheet
   const parsed = workbook.SheetNames
@@ -138,7 +138,7 @@ async function parseExcel(file: File): Promise<ExcelParseResult> {
     })
     .filter((s) => s.rows.length > 0 && s.columnKey !== '')
 
-  if (parsed.length === 0) throw new Error('No data found in any sheet')
+  if (parsed.length === 0) throw new ParseError('noData', 'No data found in any sheet')
 
   // Group sheets by column schema (column names in order)
   const groups = new Map<string, typeof parsed>()
@@ -181,20 +181,40 @@ async function detectIsExcel(file: File): Promise<boolean> {
   return isPkZip || isOle2
 }
 
+/**
+ * A file that cannot be read, with a code and the values the message was built from, so the
+ * interface can word it in the visitor's language. The English message stays for logs.
+ */
+export class ParseError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly params: Record<string, string> = {},
+  ) {
+    super(message)
+    this.name = 'ParseError'
+  }
+}
+
 export async function parseFile(file: File): Promise<ParsedFile> {
   const MAX_SIZE = 50 * 1024 * 1024
   if (file.size > MAX_SIZE) {
-    throw new Error(
-      `File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum allowed size is 50 MB.`,
+    const size = (file.size / 1024 / 1024).toFixed(1)
+    throw new ParseError(
+      'tooLarge',
+      `File is too large (${size} MB). Maximum allowed size is 50 MB.`,
+      { size },
     )
   }
 
   const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
 
   if (!SUPPORTED_EXTENSIONS.includes(ext)) {
-    throw new Error(
-      `Unsupported file type: .${ext}. Supported: ${SUPPORTED_EXTENSIONS.join(', ')}`,
-    )
+    const supported = SUPPORTED_EXTENSIONS.join(', ')
+    throw new ParseError('unsupported', `Unsupported file type: .${ext}. Supported: ${supported}`, {
+      ext,
+      supported,
+    })
   }
 
   // Detect the actual format by magic bytes (handles .csv files that are really Excel
@@ -213,10 +233,10 @@ export async function parseFile(file: File): Promise<ParsedFile> {
     rows = await parseCsv(file)
   }
 
-  if (rows.length === 0) throw new Error('File contains no data rows')
+  if (rows.length === 0) throw new ParseError('noRows', 'File contains no data rows')
 
   const columns = Object.keys(rows[0])
-  if (columns.length === 0) throw new Error('File contains no columns')
+  if (columns.length === 0) throw new ParseError('noColumns', 'File contains no columns')
 
   const columnSummary = extractColumnSummary(rows, columns)
 
@@ -232,7 +252,7 @@ export async function parseFile(file: File): Promise<ParsedFile> {
 
 export async function loadDemoFile(filename: string): Promise<File> {
   const res = await fetch(`/demo/${filename}`)
-  if (!res.ok) throw new Error(`Failed to load demo file: ${filename}`)
+  if (!res.ok) throw new ParseError('demoLoad', `Failed to load demo file: ${filename}`, { filename })
   const blob = await res.blob()
   return new File([blob], filename, { type: 'text/csv' })
 }

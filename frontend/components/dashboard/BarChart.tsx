@@ -14,10 +14,13 @@ import RuleBadge from '@/components/ui/RuleBadge'
 import { AXIS_TICK, GRID_PROPS, TOOLTIP_STYLE, fmtAxis, fmtValue, makeDateTickFormatter } from './types'
 import EmptyChart from './EmptyChart'
 import type { ChartProps } from './types'
+import { chartTitle, useIntlLocale, useT } from '@/lib/i18n'
 
 const MAX_BARS = 20
 
 export default function BarChart({ chart, rows, classifications }: ChartProps) {
+  const t = useT()
+  const intl = useIntlLocale()
   const xCol = chart.x_column ?? ''
   const yCol = chart.y_column ?? ''
   const unit = classifications.find((c) => c.column_name === yCol)?.unit ?? null
@@ -39,16 +42,16 @@ export default function BarChart({ chart, rows, classifications }: ChartProps) {
 
   const isDateCol = classifications.find((c) => c.column_name === xCol)?.classified_type === 'date'
   const tickFormatter = isDateCol
-    ? makeDateTickFormatter(data.map((d) => d.x))
+    ? makeDateTickFormatter(data.map((d) => d.x), intl)
     : (v: string) => (v.length > 12 ? `${v.slice(0, 11)}…` : v)
 
   return (
     <div className="rounded-lg border border-dome-border bg-dome-surface p-4 shadow-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
         <RuleBadge ruleId={chart.rule_id} triggered />
-        <span className="text-[11px] text-dome-muted">Bar Chart</span>
+        <span className="text-[11px] text-dome-muted">{t.charts.kind.bar}</span>
       </div>
-      <p className="mb-1 truncate text-sm font-semibold text-dome-text">{chart.title}</p>
+      <p className="mb-1 truncate text-sm font-semibold text-dome-text">{chartTitle(t, chart, classifications)}</p>
       {truncated > 0 && (
         <p className="mb-2 text-[11px] text-dome-muted">
           Top {MAX_BARS} of {all.length} categories
@@ -69,12 +72,12 @@ export default function BarChart({ chart, rows, classifications }: ChartProps) {
             tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
-            tickFormatter={fmtAxis}
+            tickFormatter={(v: number) => fmtAxis(v, intl)}
             width={52}
           />
           <Tooltip
             {...TOOLTIP_STYLE}
-            formatter={(v: number) => [fmtValue(v, unit), yCol]}
+            formatter={(v: number) => [fmtValue(v, unit, intl, t.notAvailable), yCol]}
           />
           <Bar dataKey="y" radius={[3, 3, 0, 0]}>
             {data.map((_, i) => (

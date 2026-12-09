@@ -14,12 +14,15 @@ import RuleBadge from '@/components/ui/RuleBadge'
 import { AXIS_TICK, GRID_PROPS, TOOLTIP_STYLE, DOME_PALETTE, fmtAxis, fmtValue } from './types'
 import EmptyChart from './EmptyChart'
 import type { ChartProps } from './types'
+import { chartTitle, useIntlLocale, useT } from '@/lib/i18n'
 
 // Beyond this many categories, collapse into a single "all" series to
 // prevent the legend from rendering hundreds of entries.
 const MAX_COLOR_GROUPS = 8
 
 export default function ScatterPlot({ chart, rows, classifications }: ChartProps) {
+  const t = useT()
+  const intl = useIntlLocale()
   const xCol = chart.x_column ?? ''
   const yCol = chart.y_column ?? ''
   const colorCol = chart.color_column ?? null
@@ -58,9 +61,9 @@ export default function ScatterPlot({ chart, rows, classifications }: ChartProps
     <div className="rounded-lg border border-dome-border bg-dome-surface p-4 shadow-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
         <RuleBadge ruleId={chart.rule_id} triggered />
-        <span className="text-[11px] text-dome-muted">Scatter Plot</span>
+        <span className="text-[11px] text-dome-muted">{t.charts.kind.scatter}</span>
       </div>
-      <p className="mb-3 truncate text-sm font-semibold text-dome-text">{chart.title}</p>
+      <p className="mb-3 truncate text-sm font-semibold text-dome-text">{chartTitle(t, chart, classifications)}</p>
 
       <ResponsiveContainer width="100%" height={260}>
         <ScatterChart margin={{ top: 4, right: 12, left: 0, bottom: 4 }}>
@@ -72,7 +75,7 @@ export default function ScatterPlot({ chart, rows, classifications }: ChartProps
             tick={AXIS_TICK}
             tickLine={false}
             axisLine={{ stroke: '#e2e8f0' }}
-            tickFormatter={fmtAxis}
+            tickFormatter={(v: number) => fmtAxis(v, intl)}
           />
           <YAxis
             type="number"
@@ -81,7 +84,7 @@ export default function ScatterPlot({ chart, rows, classifications }: ChartProps
             tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
-            tickFormatter={fmtAxis}
+            tickFormatter={(v: number) => fmtAxis(v, intl)}
             width={52}
           />
           <Tooltip
@@ -89,7 +92,7 @@ export default function ScatterPlot({ chart, rows, classifications }: ChartProps
             cursor={{ strokeDasharray: '3 3', stroke: '#e2e8f0' }}
             formatter={(v: number, name: string) => {
               const unit = name === xCol ? xUnit : yUnit
-              return [fmtValue(v, unit), name]
+              return [fmtValue(v, unit, intl, t.notAvailable), name]
             }}
           />
           {showLegend && (

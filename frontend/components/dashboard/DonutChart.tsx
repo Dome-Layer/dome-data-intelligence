@@ -12,8 +12,11 @@ import RuleBadge from '@/components/ui/RuleBadge'
 import { TOOLTIP_STYLE, DOME_PALETTE, fmtValue } from './types'
 import EmptyChart from './EmptyChart'
 import type { ChartProps } from './types'
+import { chartTitle, useIntlLocale, useT } from '@/lib/i18n'
 
 export default function DonutChart({ chart, rows, classifications }: ChartProps) {
+  const t = useT()
+  const intl = useIntlLocale()
   const xCol = chart.x_column ?? ''
   const yCol = chart.y_column ?? ''
   const unit = classifications.find((c) => c.column_name === yCol)?.unit ?? null
@@ -38,9 +41,9 @@ export default function DonutChart({ chart, rows, classifications }: ChartProps)
     <div className="rounded-lg border border-dome-border bg-dome-surface p-4 shadow-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
         <RuleBadge ruleId={chart.rule_id} triggered />
-        <span className="text-[11px] text-dome-muted">Donut Chart</span>
+        <span className="text-[11px] text-dome-muted">{t.charts.kind.donut}</span>
       </div>
-      <p className="mb-3 truncate text-sm font-semibold text-dome-text">{chart.title}</p>
+      <p className="mb-3 truncate text-sm font-semibold text-dome-text">{chartTitle(t, chart, classifications)}</p>
 
       <ResponsiveContainer width="100%" height={260}>
         <PieChart>
@@ -60,7 +63,7 @@ export default function DonutChart({ chart, rows, classifications }: ChartProps)
           <Tooltip
             {...TOOLTIP_STYLE}
             formatter={(v: number, name: string) => [
-              `${fmtValue(v, unit)} (${((v / total) * 100).toFixed(1)}%)`,
+              `${fmtValue(v, unit, intl, t.notAvailable)} (${((v / total) * 100).toFixed(1)}%)`,
               name,
             ]}
           />

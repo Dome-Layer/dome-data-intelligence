@@ -10,8 +10,12 @@ class LLMProvider(ABC):
     async def classify_columns(
         self,
         column_summary: list[ColumnSummary],
+        output_language: str = "en",
     ) -> list[ColumnClassification]:
-        """Classify columns using the LLM. Returns one ColumnClassification per column."""
+        """Classify columns using the LLM. Returns one ColumnClassification per column.
+
+        Notes are written in `output_language`; everything else stays canonical.
+        """
         ...
 
     @abstractmethod
@@ -22,6 +26,7 @@ class LLMProvider(ABC):
         classifications: list[ColumnClassification],
         conversation_history: list[ConversationTurn],
         data_context: str = "",
+        output_language: str = "en",
     ) -> dict:
         """Answer a natural-language question about the dataset.
 

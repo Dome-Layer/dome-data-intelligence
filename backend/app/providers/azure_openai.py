@@ -14,6 +14,7 @@ class AzureOpenAIProvider(LLMProvider):
     async def classify_columns(
         self,
         column_summary: list[ColumnSummary],
+        output_language: str = "en",
     ) -> list[ColumnClassification]:
         raise NotImplementedError("AzureOpenAIProvider is not yet implemented")
 
@@ -23,5 +24,7 @@ class AzureOpenAIProvider(LLMProvider):
         column_summary: list[ColumnSummary],
         classifications: list[ColumnClassification],
         conversation_history: list[ConversationTurn],
+        data_context: str = "",
+        output_language: str = "en",
     ) -> dict:
         raise NotImplementedError("AzureOpenAIProvider is not yet implemented")

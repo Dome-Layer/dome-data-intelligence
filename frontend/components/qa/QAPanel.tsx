@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from 'react'
 import type { ConversationTurn, ColumnClassification, ColumnSummary } from '@/lib/types'
 import { askQuestion, APIError } from '@/lib/api'
 import QAMessage from './QAMessage'
+import { useLocale } from '@dome-layer/dome-ui'
+import { useT } from '@/lib/i18n'
 
 interface QAPanelProps {
   sessionId: string
@@ -49,6 +51,8 @@ export default function QAPanel({ sessionId, columnSummary, classifications, dat
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const t = useT()
+  const locale = useLocale()
 
   const desktopListRef = useRef<HTMLDivElement>(null)
   const mobileListRef = useRef<HTMLDivElement>(null)
@@ -78,6 +82,7 @@ export default function QAPanel({ sessionId, columnSummary, classifications, dat
         column_summary: columnSummary,
         classifications,
         data_context: dataContext,
+        output_language: locale,
       })
       setConversation([
         ...updated,
@@ -89,7 +94,7 @@ export default function QAPanel({ sessionId, columnSummary, classifications, dat
         },
       ])
     } catch (err) {
-      setError(err instanceof APIError ? err.message : 'Something went wrong. Please try again.')
+      setError(err instanceof APIError ? err.message : t.qa.failed)
     } finally {
       setLoading(false)
     }
@@ -108,7 +113,7 @@ export default function QAPanel({ sessionId, columnSummary, classifications, dat
     <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
       {conversation.length === 0 ? (
         <p className="pt-4 text-center font-mono text-xs text-dome-tertiary">
-          Ask anything about your dataset: column statistics, patterns, or summaries.
+          {t.qa.empty}
         </p>
       ) : (
         conversation.map((turn, i) => (
@@ -134,7 +139,7 @@ export default function QAPanel({ sessionId, columnSummary, classifications, dat
   const errorBanner = error ? (
     <div className="mx-3 mb-2 flex items-start gap-2 rounded border border-dome-error-border bg-dome-error-subtle px-3 py-2 text-xs text-dome-error">
       <span className="flex-1">{error}</span>
-      <button onClick={() => setError(null)} className="shrink-0 font-medium hover:opacity-70">✕</button>
+      <button onClick={() => setError(null)} aria-label={t.qa.dismiss} className="shrink-0 font-medium hover:opacity-70">✕</button>
     </div>
   ) : null
 
@@ -146,7 +151,8 @@ export default function QAPanel({ sessionId, columnSummary, classifications, dat
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={loading}
-          placeholder="Ask a question… (Enter to send)"
+          placeholder={t.qa.placeholder}
+          aria-label={t.qa.title}
           rows={2}
           className="flex-1 resize-none rounded border border-dome-border bg-dome-bg px-3 py-2 font-sans text-sm text-dome-text placeholder-dome-tertiary outline-none focus:border-dome-border-accent disabled:opacity-50"
         />
@@ -155,7 +161,7 @@ export default function QAPanel({ sessionId, columnSummary, classifications, dat
           disabled={loading || !input.trim()}
           className="flex h-9 w-16 items-center justify-center rounded bg-dome-accent text-xs font-medium text-white hover:bg-dome-accent-hover disabled:opacity-40"
         >
-          {loading ? <Spinner /> : 'Send'}
+          {loading ? <Spinner /> : t.qa.send}
         </button>
       </div>
     </div>
@@ -169,10 +175,10 @@ export default function QAPanel({ sessionId, columnSummary, classifications, dat
       <div className="fixed right-0 top-16 hidden h-[calc(100vh-4rem)] w-[380px] flex-col border-l border-dome-border bg-dome-surface shadow-sm lg:flex">
         <div className="shrink-0 border-b border-dome-border px-4 py-3">
           <p className="text-xs font-medium uppercase tracking-widest text-dome-muted">
-            Ask about your data
+            {t.qa.title}
           </p>
           <p className="mt-0.5 font-mono text-[10px] text-dome-tertiary">
-            Based on column statistics. Raw rows are never sent to AI
+            {t.qa.subtitle}
           </p>
         </div>
         {messageList(desktopListRef)}
@@ -193,7 +199,7 @@ export default function QAPanel({ sessionId, columnSummary, classifications, dat
             <svg className="h-4 w-4 text-dome-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
             </svg>
-            Ask about your data
+            {t.qa.title}
             {unreadCount > 0 && !mobileOpen && (
               <span className="rounded-full bg-dome-accent px-2 py-0.5 font-mono text-[11px] font-bold text-white">
                 {unreadCount}

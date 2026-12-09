@@ -79,6 +79,7 @@ async def answer_question(request: Request, body: QARequest) -> QAResponse:
             classifications=classifications,
             conversation_history=body.conversation_history,
             data_context=raw_data_context,
+            output_language=body.output_language,
         )
     except Exception as exc:
         logger.error("qa_failed", error=str(exc))
@@ -97,6 +98,7 @@ async def answer_question(request: Request, body: QARequest) -> QAResponse:
         history_turns=len(body.conversation_history),
         confidence=confidence,
         user_id=verify_bearer_optional(request),
+        output_language=body.output_language,
     )
     log_governance_event(governance)
 

@@ -1,3 +1,7 @@
+'use client'
+
+import { useT } from '@/lib/i18n'
+
 type UploadStep = 'parsing' | 'uploading' | 'classifying' | 'done'
 
 interface UploadProgressProps {
@@ -5,35 +9,15 @@ interface UploadProgressProps {
   filename: string
 }
 
-const STEPS: { id: UploadStep; label: string; detail: string }[] = [
-  {
-    id: 'parsing',
-    label: 'Parsing file locally',
-    detail: 'Extracting column summary. Raw data stays in your browser',
-  },
-  {
-    id: 'uploading',
-    label: 'Uploading column summary',
-    detail: 'Sending metadata only, no rows transmitted',
-  },
-  {
-    id: 'classifying',
-    label: 'Classifying columns',
-    detail: 'LLM identifies column types and units',
-  },
-  {
-    id: 'done',
-    label: 'Dashboard ready',
-    detail: 'Redirecting…',
-  },
-]
+const STEPS: UploadStep[] = ['parsing', 'uploading', 'classifying', 'done']
 
 function stepIndex(step: UploadStep): number {
-  return STEPS.findIndex((s) => s.id === step)
+  return STEPS.indexOf(step)
 }
 
 export default function UploadProgress({ step, filename }: UploadProgressProps) {
   const current = stepIndex(step)
+  const t = useT()
 
   return (
     <div className="w-full rounded-xl border border-dome-border bg-dome-surface p-6">
@@ -43,13 +27,14 @@ export default function UploadProgress({ step, filename }: UploadProgressProps) 
       </p>
 
       <ol className="space-y-4">
-        {STEPS.map((s, i) => {
+        {STEPS.map((id, i) => {
+          const s = t.upload.steps[id]
           const done = i < current
           const active = i === current
           const pending = i > current
 
           return (
-            <li key={s.id} className="flex items-start gap-3">
+            <li key={id} className="flex items-start gap-3">
               {/* Indicator */}
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
                 {done && (

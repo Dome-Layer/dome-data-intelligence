@@ -73,9 +73,13 @@ export interface GovernanceEvent {
 }
 
 // Dashboard
+/** The interface language; generated prose (column notes, Q&A answers) comes back in it. */
+export type OutputLanguage = 'en' | 'it' | 'nl' | 'de'
+
 export interface DashboardRequest {
   session_id: string
   column_summary: ColumnSummary[]
+  output_language?: OutputLanguage
 }
 
 export interface DashboardResponse {
@@ -98,6 +102,7 @@ export interface QARequest {
   column_summary?: ColumnSummary[]
   classifications?: ColumnClassification[]
   data_context?: string  // pre-computed aggregations from raw rows (client-side)
+  output_language?: OutputLanguage
 }
 
 export interface QAResponse {

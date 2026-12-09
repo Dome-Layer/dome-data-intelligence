@@ -1,4 +1,7 @@
+'use client'
+
 import type { ConversationRole } from '@/lib/types'
+import { useIntlLocale, useT } from '@/lib/i18n'
 
 interface QAMessageProps {
   role: ConversationRole
@@ -14,6 +17,8 @@ export default function QAMessage({
   confidence,
 }: QAMessageProps) {
   const isUser = role === 'user'
+  const t = useT()
+  const intl = useIntlLocale()
 
   return (
     <div className={['flex', isUser ? 'justify-end' : 'justify-start'].join(' ')}>
@@ -40,7 +45,7 @@ export default function QAMessage({
 
         {!isUser && confidence != null && (
           <p className="mt-1.5 font-mono text-[11px] text-dome-muted">
-            {Math.round(confidence * 100)}% confidence
+            {t.confidence(confidence.toLocaleString(intl, { style: 'percent' }))}
           </p>
         )}
       </div>

@@ -43,19 +43,27 @@ export const TOOLTIP_STYLE = {
   cursor: { fill: 'rgba(8, 145, 178, 0.04)' },
 }
 
-export function fmtAxis(n: number): string {
+/** A number with at most `digits` decimals, written the way the visitor's language does. */
+function num(n: number, locale: string, digits: number): string {
+  return n.toLocaleString(locale, { maximumFractionDigits: digits })
+}
+
+export function fmtAxis(n: number, locale = 'en-GB'): string {
   if (!isFinite(n)) return ''
   const abs = Math.abs(n)
   const sign = n < 0 ? '-' : ''
-  if (abs >= 1_000_000) return `${sign}${+(abs / 1_000_000).toFixed(1)}M`
-  if (abs >= 1_000) return `${sign}${+(abs / 1_000).toFixed(1)}K`
-  return `${sign}${abs.toLocaleString('en-GB', { maximumFractionDigits: 1 })}`
+  if (abs >= 1_000_000) return `${sign}${num(abs / 1_000_000, locale, 1)}M`
+  if (abs >= 1_000) return `${sign}${num(abs / 1_000, locale, 1)}K`
+  return `${sign}${num(abs, locale, 1)}`
 }
 
 /**
  * Returns a tick formatter for date x-axes. Chooses "Jan '24" vs "15 Jan" based on data span.
  */
-export function makeDateTickFormatter(xValues: string[]): (v: string) => string {
+export function makeDateTickFormatter(
+  xValues: string[],
+  locale = 'en-GB',
+): (v: string) => string {
   const times = xValues
     .map((s) => new Date(s).getTime())
     .filter((t) => isFinite(t))
@@ -65,18 +73,18 @@ export function makeDateTickFormatter(xValues: string[]): (v: string) => string 
     const d = new Date(v)
     if (isNaN(d.getTime())) return v
     return spanDays > 365
-      ? d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' })
-      : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+      ? d.toLocaleDateString(locale, { month: 'short', year: '2-digit' })
+      : d.toLocaleDateString(locale, { day: '2-digit', month: 'short' })
   }
 }
 
-export function fmtValue(n: number, unit?: string | null): string {
-  if (!isFinite(n)) return 'N/A'
+export function fmtValue(n: number, unit?: string | null, locale = 'en-GB', na = 'N/A'): string {
+  if (!isFinite(n)) return na
   const prefix = unit === 'EUR' ? '€' : unit === 'USD' ? '$' : unit === 'GBP' ? '£' : ''
   const suffix = unit && !['EUR', 'USD', 'GBP'].includes(unit) ? ` ${unit}` : ''
   const abs = Math.abs(n)
   const sign = n < 0 ? '-' : ''
-  if (abs >= 1_000_000) return `${sign}${prefix}${+(abs / 1_000_000).toFixed(2)}M${suffix}`
-  if (abs >= 1_000) return `${sign}${prefix}${+(abs / 1_000).toFixed(1)}K${suffix}`
-  return `${sign}${prefix}${abs.toLocaleString('en-GB', { maximumFractionDigits: 2 })}${suffix}`
+  if (abs >= 1_000_000) return `${sign}${prefix}${num(abs / 1_000_000, locale, 2)}M${suffix}`
+  if (abs >= 1_000) return `${sign}${prefix}${num(abs / 1_000, locale, 1)}K${suffix}`
+  return `${sign}${prefix}${num(abs, locale, 2)}${suffix}`
 }
