@@ -68,6 +68,16 @@ The answer field must be plain text only. No markdown, no bullet lists unless th
 OUTPUT_LANGUAGE_NAMES = {"it": "Italian", "nl": "Dutch", "de": "German"}
 
 
+def _native_letters(name: str) -> str:
+    # Seen on staging 2026-12-09: without this the model wrote "Natuerliche" and "puo" for
+    # "Natürliche" and "può" (Process Analyzer hit the same, fixed by its #126).
+    return (
+        f" Write as a native {name} speaker would, with the language's own letters and accents "
+        "(for example ä, ö, ü, ß, à, è, é, ò, ù, ë): never spell them out in plain ASCII "
+        "(not ae, oe, ue, ss, or a bare vowel for an accented one)."
+    )
+
+
 def classifier_language_instruction(language: str) -> str:
     """Makes the classifier's notes follow the interface language. Empty for English, so English
     requests send exactly the prompt they always did."""
@@ -78,7 +88,7 @@ def classifier_language_instruction(language: str) -> str:
         f"\n\nOUTPUT LANGUAGE: write every note in {name}. Keep these exactly as specified, in "
         "English: every JSON key, every classified_type and aggregation_hint value, every "
         "column_name (copy it from the input as it is) and every unit."
-    )
+    ) + _native_letters(name)
 
 
 def qa_language_instruction(language: str) -> str:
@@ -91,4 +101,4 @@ def qa_language_instruction(language: str) -> str:
         "the data is in. Keep these exactly as they are: every JSON key, every column name (in the "
         "answer and in columns_referenced) and every category value quoted from the data. Write "
         f"numbers the way {name} does."
-    )
+    ) + _native_letters(name)

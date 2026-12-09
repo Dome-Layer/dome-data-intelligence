@@ -138,3 +138,9 @@ async def test_claude_provider_appends_the_instruction_only_when_asked():
     assert provider.client.messages.create.await_args.kwargs["system"] == (
         CLASSIFIER_SYSTEM_PROMPT + classifier_language_instruction("de")
     )
+
+
+def test_asks_for_native_letters_not_ascii():
+    for code in ("it", "nl", "de"):
+        assert "never spell them out in plain ASCII" in classifier_language_instruction(code)
+        assert "never spell them out in plain ASCII" in qa_language_instruction(code)
