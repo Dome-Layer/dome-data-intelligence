@@ -161,7 +161,7 @@ export default function DashboardClient() {
   if (!data) {
     return (
       <main className="flex min-h-screen items-center justify-center">
-        <svg className="h-6 w-6 animate-spin-slow text-dome-accent" viewBox="0 0 24 24" fill="none">
+        <svg className="h-6 w-6 animate-spin-slow text-dome-text-accent" viewBox="0 0 24 24" fill="none">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
         </svg>
@@ -258,7 +258,7 @@ export default function DashboardClient() {
               className="rounded-lg border px-3 py-1.5 text-xs transition-colors disabled:cursor-default"
               style={{
                 borderColor: saveStatus === 'saved' ? 'var(--color-success-border, #22c55e)' : 'var(--color-border-accent)',
-                color: saveStatus === 'saved' ? 'var(--color-success, #22c55e)' : 'var(--color-accent)',
+                color: saveStatus === 'saved' ? 'var(--color-success, #22c55e)' : 'var(--color-text-accent)',
                 opacity: saveStatus === 'saving' ? 0.6 : 1,
               }}
             >

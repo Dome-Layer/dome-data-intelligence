@@ -43,7 +43,7 @@ export default function KPICard({ chart, rows, classifications }: ChartProps) {
       </div>
 
       <p className="mb-1 truncate text-xs text-dome-muted">{chartTitle(t, chart, classifications)}</p>
-      <p className="font-mono text-2xl font-bold text-dome-accent truncate">
+      <p className="font-mono text-2xl font-bold text-dome-text-accent truncate">
         {fmt(primaryValue)}
       </p>
       <p className="mt-0.5 text-xs text-dome-muted">{primaryLabel}</p>

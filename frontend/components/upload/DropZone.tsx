@@ -74,7 +74,7 @@ export default function DropZone({ onParsed, onError, disabled }: DropZoneProps)
       <svg
         className={[
           'h-10 w-10 transition-colors',
-          isDragging ? 'text-dome-accent' : 'text-dome-muted',
+          isDragging ? 'text-dome-text-accent' : 'text-dome-muted',
         ].join(' ')}
         viewBox="0 0 24 24"
         fill="none"
@@ -100,7 +100,7 @@ export default function DropZone({ onParsed, onError, disabled }: DropZoneProps)
         </p>
       </div>
 
-      <span className="rounded-lg border border-dome-border bg-dome-elevated px-4 py-2 text-sm font-medium text-dome-text transition-colors hover:border-dome-border-accent hover:text-dome-accent">
+      <span className="rounded-lg border border-dome-border bg-dome-elevated px-4 py-2 text-sm font-medium text-dome-text transition-colors hover:border-dome-border-accent hover:text-dome-text-accent">
         {t.upload.browse}
       </span>
 
