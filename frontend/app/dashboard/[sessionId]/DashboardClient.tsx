@@ -233,14 +233,15 @@ export default function DashboardClient() {
       <div className="lg:grid lg:grid-cols-[1fr_396px]">
       <div className="px-6 md:px-8 space-y-6 min-w-0">
 
-        {/* Top bar */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        {/* Top bar: the buttons drop below the file name when they do not fit (Dutch and German
+            labels at 390px overflowed the page by 3 to 7px). */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <div className="flex min-w-0 items-center gap-3">
             <button onClick={() => router.push('/')} className="shrink-0">
               <Image src="/dome-logo.svg" alt="Dome" width={28} height={28} />
             </button>
-            <div>
-              <h1 className="text-base font-semibold text-dome-text">{filename}</h1>
+            <div className="min-w-0">
+              <h1 className="text-base font-semibold text-dome-text break-words">{filename}</h1>
               <p className="font-mono text-xs text-dome-muted">
                 {t.dashboard.meta(
                   classifications.length.toLocaleString(intl),
@@ -250,7 +251,7 @@ export default function DashboardClient() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={handleSave}
               disabled={saveStatus === 'saving' || saveStatus === 'saved'}
