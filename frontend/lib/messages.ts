@@ -110,6 +110,9 @@ const en = {
   } as Record<RuleId, { name: string; desc: string }>,
   charts: {
     binRange: (from: string, to: string) => `${from} to ${to}`,
+    // Screen-reader text for a scatter plot, whose points are hidden from assistive tech.
+    scatterSummary: (count: number, n: string, y: string, x: string, xFrom: string, xTo: string, yFrom: string, yTo: string) =>
+      `${n} ${count === 1 ? 'point' : 'points'} of ${y} against ${x}. ${x} runs from ${xFrom} to ${xTo}, ${y} from ${yFrom} to ${yTo}.`,
     kind: {
       line: 'Line Chart',
       bar: 'Bar Chart',
@@ -276,6 +279,8 @@ const it: Messages = {
   },
   charts: {
     binRange: (from, to) => `da ${from} a ${to}`,
+    scatterSummary: (count, n, y, x, xFrom, xTo, yFrom, yTo) =>
+      `${n} ${count === 1 ? 'punto' : 'punti'} di ${y} rispetto a ${x}. ${x} va da ${xFrom} a ${xTo}, ${y} da ${yFrom} a ${yTo}.`,
     kind: {
       line: 'Grafico a linee',
       bar: 'Grafico a barre',
@@ -439,6 +444,8 @@ const nl: Messages = {
   },
   charts: {
     binRange: (from, to) => `${from} tot ${to}`,
+    scatterSummary: (count, n, y, x, xFrom, xTo, yFrom, yTo) =>
+      `${n} ${count === 1 ? 'punt' : 'punten'} van ${y} tegen ${x}. ${x} loopt van ${xFrom} tot ${xTo}, ${y} van ${yFrom} tot ${yTo}.`,
     kind: {
       line: 'Lijngrafiek',
       bar: 'Staafgrafiek',
@@ -602,6 +609,8 @@ const de: Messages = {
   },
   charts: {
     binRange: (from, to) => `${from} bis ${to}`,
+    scatterSummary: (count, n, y, x, xFrom, xTo, yFrom, yTo) =>
+      `${n} ${count === 1 ? 'Punkt' : 'Punkte'}: ${y} gegen ${x}. ${x} reicht von ${xFrom} bis ${xTo}, ${y} von ${yFrom} bis ${yTo}.`,
     kind: {
       line: 'Liniendiagramm',
       bar: 'Balkendiagramm',

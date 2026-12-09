@@ -57,6 +57,21 @@ export default function ScatterPlot({ chart, rows, classifications }: ChartProps
 
   const showLegend = groupEntries.length > 1 && groupEntries[0][0] !== '_all'
 
+  // Recharts gives every point a role="img" with no way to name it, and a name per point would
+  // be noise: the plot is hidden from assistive tech and this sentence stands in for it.
+  const xs = clean.map((d) => d.x)
+  const ys = clean.map((d) => d.y)
+  const summary = t.charts.scatterSummary(
+    clean.length,
+    clean.length.toLocaleString(intl),
+    yCol,
+    xCol,
+    fmtValue(Math.min(...xs), xUnit, intl, t.notAvailable),
+    fmtValue(Math.max(...xs), xUnit, intl, t.notAvailable),
+    fmtValue(Math.min(...ys), yUnit, intl, t.notAvailable),
+    fmtValue(Math.max(...ys), yUnit, intl, t.notAvailable),
+  )
+
   return (
     <div className="rounded-lg border border-dome-border bg-dome-surface p-4 shadow-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -65,55 +80,58 @@ export default function ScatterPlot({ chart, rows, classifications }: ChartProps
       </div>
       <p className="mb-3 truncate text-sm font-semibold text-dome-text">{chartTitle(t, chart, classifications)}</p>
 
-      <ResponsiveContainer width="100%" height={260}>
-        <ScatterChart margin={{ top: 4, right: 12, left: 0, bottom: 4 }}>
-          <CartesianGrid {...GRID_PROPS} />
-          <XAxis
-            type="number"
-            dataKey="x"
-            name={xCol}
-            tick={AXIS_TICK}
-            tickLine={false}
-            axisLine={{ stroke: '#e2e8f0' }}
-            tickFormatter={(v: number) => fmtAxis(v, intl)}
-          />
-          <YAxis
-            type="number"
-            dataKey="y"
-            name={yCol}
-            tick={AXIS_TICK}
-            tickLine={false}
-            axisLine={false}
-            tickFormatter={(v: number) => fmtAxis(v, intl)}
-            width={52}
-          />
-          <Tooltip
-            {...TOOLTIP_STYLE}
-            cursor={{ strokeDasharray: '3 3', stroke: '#e2e8f0' }}
-            formatter={(v: number, name: string) => {
-              const unit = name === xCol ? xUnit : yUnit
-              return [fmtValue(v, unit, intl, t.notAvailable), name]
-            }}
-          />
-          {showLegend && (
-            <Legend
-              iconType="circle"
-              iconSize={8}
-              wrapperStyle={{ fontSize: '11px', color: '#64748b' }}
-              formatter={(v: string) => (v.length > 14 ? `${v.slice(0, 13)}…` : v)}
+      <p className="sr-only">{summary}</p>
+      <div aria-hidden="true">
+        <ResponsiveContainer width="100%" height={260}>
+          <ScatterChart margin={{ top: 4, right: 12, left: 0, bottom: 4 }}>
+            <CartesianGrid {...GRID_PROPS} />
+            <XAxis
+              type="number"
+              dataKey="x"
+              name={xCol}
+              tick={AXIS_TICK}
+              tickLine={false}
+              axisLine={{ stroke: '#e2e8f0' }}
+              tickFormatter={(v: number) => fmtAxis(v, intl)}
             />
-          )}
-          {groupEntries.map(([key, points], i) => (
-            <Scatter
-              key={key}
-              name={key === '_all' ? yCol : key}
-              data={points}
-              fill={DOME_PALETTE[i % DOME_PALETTE.length]}
-              fillOpacity={0.7}
+            <YAxis
+              type="number"
+              dataKey="y"
+              name={yCol}
+              tick={AXIS_TICK}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(v: number) => fmtAxis(v, intl)}
+              width={52}
             />
-          ))}
-        </ScatterChart>
-      </ResponsiveContainer>
+            <Tooltip
+              {...TOOLTIP_STYLE}
+              cursor={{ strokeDasharray: '3 3', stroke: '#e2e8f0' }}
+              formatter={(v: number, name: string) => {
+                const unit = name === xCol ? xUnit : yUnit
+                return [fmtValue(v, unit, intl, t.notAvailable), name]
+              }}
+            />
+            {showLegend && (
+              <Legend
+                iconType="circle"
+                iconSize={8}
+                wrapperStyle={{ fontSize: '11px', color: '#64748b' }}
+                formatter={(v: string) => (v.length > 14 ? `${v.slice(0, 13)}…` : v)}
+              />
+            )}
+            {groupEntries.map(([key, points], i) => (
+              <Scatter
+                key={key}
+                name={key === '_all' ? yCol : key}
+                data={points}
+                fill={DOME_PALETTE[i % DOME_PALETTE.length]}
+                fillOpacity={0.7}
+              />
+            ))}
+          </ScatterChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   )
 }
