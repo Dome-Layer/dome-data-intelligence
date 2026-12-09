@@ -61,3 +61,34 @@ Respond ONLY with valid JSON in this exact shape:
 
 The answer field must be plain text only. No markdown, no bullet lists unless the question explicitly asks for a list. Never use the em dash or the en dash: use a comma, a colon, a full stop or parentheses instead, and write ranges as "5 to 10".\
 """
+
+
+# Language names as the model should read them, for the output-language instruction (roadmap row
+# "tools in every site language", design note dome-docs/sprints/SPRINT_TL_TOOL_LANGUAGES.md).
+OUTPUT_LANGUAGE_NAMES = {"it": "Italian", "nl": "Dutch", "de": "German"}
+
+
+def classifier_language_instruction(language: str) -> str:
+    """Makes the classifier's notes follow the interface language. Empty for English, so English
+    requests send exactly the prompt they always did."""
+    name = OUTPUT_LANGUAGE_NAMES.get(language)
+    if name is None:
+        return ""
+    return (
+        f"\n\nOUTPUT LANGUAGE: write every note in {name}. Keep these exactly as specified, in "
+        "English: every JSON key, every classified_type and aggregation_hint value, every "
+        "column_name (copy it from the input as it is) and every unit."
+    )
+
+
+def qa_language_instruction(language: str) -> str:
+    """Makes the Q&A answer follow the interface language. Empty for English."""
+    name = OUTPUT_LANGUAGE_NAMES.get(language)
+    if name is None:
+        return ""
+    return (
+        f"\n\nOUTPUT LANGUAGE: write the answer field in {name}, whatever language the question or "
+        "the data is in. Keep these exactly as they are: every JSON key, every column name (in the "
+        "answer and in columns_referenced) and every category value quoted from the data. Write "
+        f"numbers the way {name} does."
+    )

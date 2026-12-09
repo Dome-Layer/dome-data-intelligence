@@ -96,9 +96,15 @@ class ChartConfig(BaseModel):
 # --- Dashboard ---
 
 
+# The interface languages (DOME_DECISIONS 2026-11-02). Generated prose (classifier notes, Q&A
+# answers) follows the interface; JSON keys, enum values, rule ids and column names stay as they are.
+OutputLanguage = Literal["en", "it", "nl", "de"]
+
+
 class DashboardRequest(BaseModel):
     session_id: str
     column_summary: list[ColumnSummary]
+    output_language: OutputLanguage = "en"
 
 
 class DashboardResponse(BaseModel):
@@ -124,6 +130,7 @@ class QARequest(BaseModel):
     column_summary: Optional[list[ColumnSummary]] = None
     classifications: Optional[list[ColumnClassification]] = None
     data_context: Optional[str] = None  # pre-computed aggregations from raw rows
+    output_language: OutputLanguage = "en"
 
 
 class QAResponse(BaseModel):

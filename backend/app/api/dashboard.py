@@ -49,7 +49,9 @@ async def generate_dashboard(request: Request, body: DashboardRequest) -> Dashbo
     # Classify columns via LLM
     try:
         provider = get_llm_provider()
-        classifications = await classify_columns(provider, body.column_summary)
+        classifications = await classify_columns(
+            provider, body.column_summary, body.output_language
+        )
     except Exception as exc:
         logger.error("classification_failed", error=str(exc))
         raise HTTPException(status_code=502, detail=f"LLM provider error: {exc}")
@@ -67,6 +69,7 @@ async def generate_dashboard(request: Request, body: DashboardRequest) -> Dashbo
         # Anonymous use is allowed; a signed-in caller is recorded so the audit
         # trail can answer "who ran this" (Sprint C item 4).
         user_id=verify_bearer_optional(request),
+        output_language=body.output_language,
     )
     log_governance_event(governance)
 

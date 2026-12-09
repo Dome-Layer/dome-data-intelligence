@@ -14,6 +14,7 @@ import { useAuth } from '@/context/AuthContext'
 import { getToken, getAuthSiteUrl } from '@/lib/auth'
 import Papa from 'papaparse'
 import { saveDashboard, restoreDashboard, uploadDashboardData } from '@/lib/api'
+import { useIntlLocale, useT } from '@/lib/i18n'
 
 interface SessionData {
   dashboard: DashboardResponse
@@ -43,6 +44,8 @@ export default function DashboardClient() {
   const router = useRouter()
   const sessionId = sessionIdFromPath(pathname)
   const { isAuthenticated } = useAuth()
+  const t = useT()
+  const intl = useIntlLocale()
 
   const [data, setData] = useState<SessionData | null>(null)
   const [notFound, setNotFound] = useState(false)
@@ -144,12 +147,12 @@ export default function DashboardClient() {
   if (notFound) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4">
-        <p className="text-dome-muted">Session not found or expired.</p>
+        <p className="text-dome-muted">{t.dashboard.notFound}</p>
         <button
           onClick={() => router.push('/')}
           className="rounded-lg border border-dome-border px-4 py-2 text-sm text-dome-text hover:border-dome-border-accent"
         >
-          Upload a new file
+          {t.dashboard.uploadNew}
         </button>
       </main>
     )
@@ -239,7 +242,11 @@ export default function DashboardClient() {
             <div>
               <h1 className="text-base font-semibold text-dome-text">{filename}</h1>
               <p className="font-mono text-xs text-dome-muted">
-                {classifications.length} columns · {charts.length} charts · session {sessionId.slice(0, 8)}
+                {t.dashboard.meta(
+                  classifications.length.toLocaleString(intl),
+                  charts.length.toLocaleString(intl),
+                  sessionId.slice(0, 8),
+                )}
               </p>
             </div>
           </div>
@@ -254,13 +261,19 @@ export default function DashboardClient() {
                 opacity: saveStatus === 'saving' ? 0.6 : 1,
               }}
             >
-              {saveStatus === 'saving' ? 'Saving…' : saveStatus === 'saved' ? 'Saved ✓' : saveStatus === 'error' ? 'Error, retry' : 'Save'}
+              {saveStatus === 'saving'
+                ? t.dashboard.saving
+                : saveStatus === 'saved'
+                  ? t.dashboard.saved
+                  : saveStatus === 'error'
+                    ? t.dashboard.saveError
+                    : t.dashboard.save}
             </button>
             <button
               onClick={() => router.push('/')}
               className="rounded-lg border border-dome-border px-3 py-1.5 text-xs text-dome-muted hover:border-dome-border-accent hover:text-dome-text"
             >
-              New file
+              {t.dashboard.newFile}
             </button>
           </div>
         </div>
@@ -269,14 +282,14 @@ export default function DashboardClient() {
         {loadedSheets.length > 0 && (
           <div className="rounded-lg border border-dome-border bg-dome-elevated px-4 py-2.5 text-xs text-dome-muted">
             {loadedSheets.length === 1
-              ? <>Loaded sheet <span className="font-mono text-dome-text">{loadedSheets[0]}</span></>
-              : <>Merged {loadedSheets.length} sheets: {loadedSheets.map((s, i) => (
+              ? <>{t.dashboard.loadedSheet} <span className="font-mono text-dome-text">{loadedSheets[0]}</span></>
+              : <>{t.dashboard.mergedSheets(loadedSheets.length)} {loadedSheets.map((s, i) => (
                   <span key={s}>{i > 0 && ', '}<span className="font-mono text-dome-text">{s}</span></span>
                 ))}</>
             }
             {skippedSheets.length > 0 && (
               <span className="ml-2 text-dome-warning">
-                · Skipped {skippedSheets.length} sheet{skippedSheets.length > 1 ? 's' : ''} with different columns: {skippedSheets.join(', ')}
+                · {t.dashboard.skippedSheets(skippedSheets.length, skippedSheets.join(', '))}
               </span>
             )}
           </div>
@@ -285,12 +298,12 @@ export default function DashboardClient() {
         {/* Restored-view notice */}
         {restoredView && (
           <div className="rounded-lg border border-dome-border bg-dome-elevated px-4 py-2.5 text-xs text-dome-muted">
-            Charts and data table require the original file.{' '}
+            {t.dashboard.restoredNotice}{' '}
             <button
               onClick={() => router.push('/')}
               className="underline hover:text-dome-text"
             >
-              Re-upload to restore full view.
+              {t.dashboard.restoredLink}
             </button>
           </div>
         )}
@@ -314,7 +327,7 @@ export default function DashboardClient() {
             className="flex w-full items-center justify-between px-4 py-3 text-left"
           >
             <span className="text-xs font-medium uppercase tracking-widest text-dome-muted">
-              Column Profile ({classifications.length} columns)
+              {t.dashboard.columnProfile(classifications.length.toLocaleString(intl))}
             </span>
             <svg
               className={[
@@ -349,7 +362,7 @@ export default function DashboardClient() {
             className="flex w-full items-center justify-between px-4 py-3 text-left"
           >
             <span className="text-xs font-medium uppercase tracking-widest text-dome-muted">
-              Raw Data {rows.length > 0 ? `(${rows.length.toLocaleString()} rows)` : ''}
+              {t.dashboard.rawData(rows.length.toLocaleString(intl))}
             </span>
             <svg
               className={[

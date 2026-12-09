@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { listSavedDashboards, deleteSavedDashboard, type SavedDashboard } from "@/lib/api";
 import AuthGuard from "@/components/AuthGuard";
+import { useIntlLocale, useT } from "@/lib/i18n";
 
 function DashboardRow({
   item,
@@ -14,6 +15,8 @@ function DashboardRow({
 }) {
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const t = useT();
+  const intl = useIntlLocale();
 
   async function handleDelete() {
     if (!confirmDelete) {
@@ -30,7 +33,7 @@ function DashboardRow({
     }
   }
 
-  const savedAt = new Date(item.saved_at).toLocaleDateString("en-GB", {
+  const savedAt = new Date(item.saved_at).toLocaleDateString(intl, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -63,11 +66,11 @@ function DashboardRow({
         </p>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
           <span style={{ fontSize: "var(--text-caption)", color: "var(--color-text-tertiary)" }}>
-            {item.column_count} columns
+            {t.saved.columns(item.column_count.toLocaleString(intl))}
           </span>
           <span style={{ fontSize: "var(--text-caption)", color: "var(--color-text-tertiary)" }}>·</span>
           <span style={{ fontSize: "var(--text-caption)", color: "var(--color-text-tertiary)" }}>
-            {item.chart_count} charts
+            {t.saved.charts(item.chart_count.toLocaleString(intl))}
           </span>
           <span style={{ fontSize: "var(--text-caption)", color: "var(--color-text-tertiary)" }}>·</span>
           <span style={{ fontSize: "var(--text-caption)", color: "var(--color-text-tertiary)" }}>
@@ -82,7 +85,7 @@ function DashboardRow({
           className="btn btn-neutral"
           style={{ padding: "6px 12px", fontSize: "var(--text-caption)" }}
         >
-          View
+          {t.saved.view}
         </Link>
 
         {confirmDelete ? (
@@ -93,14 +96,14 @@ function DashboardRow({
               className="btn btn-primary"
               style={{ padding: "6px 12px", fontSize: "var(--text-caption)" }}
             >
-              {deleting ? "Deleting…" : "Confirm"}
+              {deleting ? t.saved.deleting : t.saved.confirm}
             </button>
             <button
               onClick={() => setConfirmDelete(false)}
               className="btn btn-neutral"
               style={{ padding: "6px 12px", fontSize: "var(--text-caption)" }}
             >
-              Cancel
+              {t.saved.cancel}
             </button>
           </>
         ) : (
@@ -109,7 +112,7 @@ function DashboardRow({
             className="btn btn-neutral"
             style={{ padding: "6px 12px", fontSize: "var(--text-caption)" }}
           >
-            Delete
+            {t.saved.delete}
           </button>
         )}
       </div>
@@ -121,6 +124,7 @@ export default function SavedPage() {
   const [items, setItems] = useState<SavedDashboard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   useEffect(() => {
     listSavedDashboards()
@@ -129,9 +133,10 @@ export default function SavedPage() {
         setLoading(false);
       })
       .catch((err) => {
-        setError(err instanceof Error ? err.message : "Failed to load saved dashboards.");
+        setError(err instanceof Error ? err.message : t.saved.loadFailed);
         setLoading(false);
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function handleDelete(id: string) {
@@ -142,7 +147,7 @@ export default function SavedPage() {
     <AuthGuard>
     <div style={{ maxWidth: "1152px", margin: "0 auto", padding: "48px 32px" }}>
       <div style={{ marginBottom: "32px" }}>
-        <p className="eyebrow" style={{ marginBottom: "8px" }}>Library</p>
+        <p className="eyebrow" style={{ marginBottom: "8px" }}>{t.saved.eyebrow}</p>
         <h1 style={{
           fontSize: "var(--text-h2)",
           fontWeight: 700,
@@ -151,14 +156,14 @@ export default function SavedPage() {
           lineHeight: 1.2,
           margin: 0,
         }}>
-          Saved dashboards
+          {t.saved.title}
         </h1>
       </div>
 
       {loading && (
         <div style={{ display: "flex", alignItems: "center", gap: "12px", padding: "48px 0" }}>
           <span className="spinner" />
-          <span className="eyebrow">Loading</span>
+          <span className="eyebrow">{t.saved.loading}</span>
         </div>
       )}
 
@@ -169,7 +174,7 @@ export default function SavedPage() {
           borderRadius: "var(--radius-md)",
           padding: "16px",
         }}>
-          <p className="eyebrow" style={{ color: "var(--color-error)", marginBottom: "4px" }}>Error</p>
+          <p className="eyebrow" style={{ color: "var(--color-error)", marginBottom: "4px" }}>{t.saved.error}</p>
           <p style={{ fontSize: "var(--text-body-sm)", color: "var(--color-text-secondary)" }}>{error}</p>
         </div>
       )}
@@ -183,10 +188,10 @@ export default function SavedPage() {
           textAlign: "center",
         }}>
           <p style={{ fontSize: "var(--text-body-sm)", color: "var(--color-text-secondary)", marginBottom: "16px" }}>
-            No saved dashboards yet. Upload a file and save your dashboard to see it here.
+            {t.saved.empty}
           </p>
           <Link href="/" style={{ color: "var(--color-accent)", fontSize: "var(--text-body-sm)", textDecoration: "none" }}>
-            ← Upload a file
+            {t.saved.upload}
           </Link>
         </div>
       )}

@@ -1,6 +1,8 @@
 'use client'
 
 import type { ColumnClassification, ColumnSummary } from '@/lib/types'
+import { useIntlLocale, useT } from '@/lib/i18n'
+import type { ColumnType } from '@/lib/messages'
 
 interface ColumnProfileTableProps {
   classifications: ColumnClassification[]
@@ -15,9 +17,9 @@ const TYPE_COLOURS: Record<string, string> = {
   metric:           'text-dome-success bg-dome-success-subtle ring-dome-success-border',
 }
 
-function fmt(n: number | null | undefined): string {
-  if (n == null || !isFinite(n)) return 'N/A'
-  return n.toLocaleString('en-GB', { maximumFractionDigits: 2 })
+function fmt(n: number | null | undefined, intl: string, na: string): string {
+  if (n == null || !isFinite(n)) return na
+  return n.toLocaleString(intl, { maximumFractionDigits: 2 })
 }
 
 export default function ColumnProfileTable({
@@ -26,21 +28,27 @@ export default function ColumnProfileTable({
   rowCount,
 }: ColumnProfileTableProps) {
   const summaryByName = Object.fromEntries(columnSummary.map((s) => [s.name, s]))
+  const t = useT()
+  const intl = useIntlLocale()
+  const na = t.notAvailable
+  const headers = t.columnProfile.headers
+  const typeLabel = (type: string) => t.columnProfile.type[type as ColumnType] ?? type
+  const pct = (part: number, whole: number) =>
+    (part / whole).toLocaleString(intl, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
   function downloadCSV() {
-    const headers = ['Column', 'Type', 'Unique', 'Null%', 'Min', 'Max', 'Mean', 'Samples', 'Unit', 'Note']
     const csvRows = classifications.map((col) => {
       const s = summaryByName[col.column_name]
-      const nullPct = s && rowCount > 0 ? ((s.null_count / rowCount) * 100).toFixed(1) + '%' : 'N/A'
+      const nullPct = s && rowCount > 0 ? pct(s.null_count, rowCount) : na
       const isMetric = col.classified_type === 'metric'
       return [
         col.column_name,
-        col.classified_type,
+        typeLabel(col.classified_type),
         String(col.unique_count),
         nullPct,
-        isMetric ? fmt(s?.min) : '',
-        isMetric ? fmt(s?.max) : '',
-        isMetric ? fmt(s?.mean) : '',
+        isMetric ? fmt(s?.min, intl, na) : '',
+        isMetric ? fmt(s?.max, intl, na) : '',
+        isMetric ? fmt(s?.mean, intl, na) : '',
         s?.sample_values?.slice(0, 3).join(', ') ?? '',
         col.unit ?? '',
         col.note ?? '',
@@ -65,14 +73,19 @@ export default function ColumnProfileTable({
           onClick={downloadCSV}
           className="rounded border border-dome-border px-3 py-1 text-xs text-dome-muted hover:border-dome-border-accent hover:text-dome-accent"
         >
-          Download CSV
+          {t.columnProfile.download}
         </button>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-dome-border">
+      <div
+        className="overflow-x-auto rounded-lg border border-dome-border"
+        tabIndex={0}
+        role="region"
+        aria-label={t.columnProfile.tableLabel}
+      >
         <table className="w-full min-w-max">
           <thead>
             <tr className="border-b border-dome-border bg-dome-elevated">
-              {['Column', 'Type', 'Unique', 'Null%', 'Min', 'Max', 'Mean', 'Samples', 'Unit', 'Note'].map((h) => (
+              {headers.map((h) => (
                 <th
                   key={h}
                   className="px-3 py-2 text-left font-mono text-xs font-medium text-dome-muted"
@@ -88,9 +101,9 @@ export default function ColumnProfileTable({
               const colour =
                 TYPE_COLOURS[col.classified_type] ?? 'text-dome-muted bg-dome-elevated ring-dome-border'
               const nullPct =
-                s && rowCount > 0 ? `${((s.null_count / rowCount) * 100).toFixed(1)}%` : 'N/A'
+                s && rowCount > 0 ? pct(s.null_count, rowCount) : na
               const isMetric = col.classified_type === 'metric'
-              const samples = s?.sample_values?.slice(0, 3).join(', ') ?? 'N/A'
+              const samples = s?.sample_values?.slice(0, 3).join(', ') ?? na
               return (
                 <tr key={col.column_name} className="border-b border-dome-border last:border-0">
                   <td className="px-3 py-2 font-mono text-sm text-dome-text">{col.column_name}</td>
@@ -98,25 +111,25 @@ export default function ColumnProfileTable({
                     <span
                       className={`inline-flex rounded px-1.5 py-0.5 font-mono text-xs ring-1 ${colour}`}
                     >
-                      {col.classified_type}
+                      {typeLabel(col.classified_type)}
                     </span>
                   </td>
                   <td className="px-3 py-2 font-mono text-xs text-dome-muted">{col.unique_count}</td>
                   <td className="px-3 py-2 font-mono text-xs text-dome-muted">{nullPct}</td>
                   <td className="px-3 py-2 font-mono text-xs text-dome-muted">
-                    {isMetric ? fmt(s?.min) : ''}
+                    {isMetric ? fmt(s?.min, intl, na) : ''}
                   </td>
                   <td className="px-3 py-2 font-mono text-xs text-dome-muted">
-                    {isMetric ? fmt(s?.max) : ''}
+                    {isMetric ? fmt(s?.max, intl, na) : ''}
                   </td>
                   <td className="px-3 py-2 font-mono text-xs text-dome-muted">
-                    {isMetric ? fmt(s?.mean) : ''}
+                    {isMetric ? fmt(s?.mean, intl, na) : ''}
                   </td>
                   <td className="max-w-[200px] truncate px-3 py-2 font-mono text-xs text-dome-muted">
                     {samples}
                   </td>
-                  <td className="px-3 py-2 font-mono text-xs text-dome-muted">{col.unit ?? 'N/A'}</td>
-                  <td className="px-3 py-2 font-mono text-xs text-dome-muted">{col.note ?? 'N/A'}</td>
+                  <td className="px-3 py-2 font-mono text-xs text-dome-muted">{col.unit ?? na}</td>
+                  <td className="px-3 py-2 font-mono text-xs text-dome-muted">{col.note ?? na}</td>
                 </tr>
               )
             })}

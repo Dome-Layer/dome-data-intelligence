@@ -4,10 +4,13 @@ import { useCallback, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import DropZone from '@/components/upload/DropZone'
 import UploadProgress from '@/components/upload/UploadProgress'
-import { uploadSummary, generateDashboard, APIError } from '@/lib/api'
+import { uploadSummary, generateDashboard } from '@/lib/api'
 import { parseFile, loadDemoFile } from '@/lib/fileParser'
 import type { ParsedFile } from '@/lib/types'
 import AuthGuard from '@/components/AuthGuard'
+import { useLocale } from '@dome-layer/dome-ui'
+import { describeError, useIntlLocale, useT } from '@/lib/i18n'
+import type { Messages } from '@/lib/messages'
 
 type UploadStep = 'parsing' | 'uploading' | 'classifying' | 'done'
 
@@ -16,27 +19,18 @@ type State =
   | { status: 'running'; step: UploadStep; filename: string }
   | { status: 'error'; message: string }
 
-const DEMO_DATASETS = [
-  {
-    filename: 'commodity_position_report.csv',
-    label: 'Commodity Position',
-    description: '28 rows · Trade Finance',
-  },
-  {
-    filename: 'it_budget_vs_actuals.csv',
-    label: 'IT Budget vs Actuals',
-    description: '96 rows · IT Finance',
-  },
-  {
-    filename: 'procurement_spend_by_supplier.csv',
-    label: 'Procurement Spend',
-    description: '135 rows · Procurement',
-  },
+const DEMO_DATASETS: { filename: string; key: keyof Messages['upload']['demos']; rows: number }[] = [
+  { filename: 'commodity_position_report.csv', key: 'commodity', rows: 28 },
+  { filename: 'it_budget_vs_actuals.csv', key: 'budget', rows: 96 },
+  { filename: 'procurement_spend_by_supplier.csv', key: 'procurement', rows: 135 },
 ]
 
 export default function UploadPage() {
   const router = useRouter()
   const [state, setState] = useState<State>({ status: 'idle' })
+  const t = useT()
+  const locale = useLocale()
+  const intl = useIntlLocale()
 
   const runPipeline = useCallback(
     async (parsed: ParsedFile) => {
@@ -56,6 +50,7 @@ export default function UploadPage() {
         const dashboardRes = await generateDashboard({
           session_id: uploadRes.session_id,
           column_summary: uploadRes.column_summary,
+          output_language: locale,
         })
 
         // Step 3: persist to sessionStorage and navigate
@@ -85,16 +80,10 @@ export default function UploadPage() {
 
         router.push(`/dashboard/${uploadRes.session_id}`)
       } catch (err) {
-        const message =
-          err instanceof APIError
-            ? `API error ${err.status}: ${err.message}`
-            : err instanceof Error
-            ? err.message
-            : 'An unexpected error occurred'
-        setState({ status: 'error', message })
+        setState({ status: 'error', message: describeError(t, err, t.errors.unexpected) })
       }
     },
-    [router],
+    [router, t, locale],
   )
 
   const onParsed = useCallback(
@@ -118,10 +107,10 @@ export default function UploadPage() {
         const parsed = await parseFile(file)
         runPipeline(parsed)
       } catch (err) {
-        onError(err instanceof Error ? err.message : 'Failed to load demo')
+        onError(describeError(t, err, t.errors.unexpected))
       }
     },
-    [runPipeline, onError],
+    [runPipeline, onError, t],
   )
 
   const isRunning = state.status === 'running'
@@ -134,7 +123,7 @@ export default function UploadPage() {
         {/* Tagline */}
         <div className="mb-10 text-center">
           <p className="text-sm text-dome-muted">
-            Upload any spreadsheet. Get a governed analytics dashboard in seconds.
+            {t.upload.tagline}
           </p>
         </div>
 
@@ -153,7 +142,7 @@ export default function UploadPage() {
               onClick={() => setState({ status: 'idle' })}
               className="mt-2 text-xs text-dome-muted underline hover:text-dome-text"
             >
-              Try again
+              {t.upload.tryAgain}
             </button>
           </div>
         )}
@@ -162,7 +151,7 @@ export default function UploadPage() {
         {state.status === 'idle' && (
           <div className="mt-8">
             <p className="mb-3 text-center text-xs font-medium uppercase tracking-widest text-dome-muted">
-              Or try a demo dataset
+              {t.upload.demoHeading}
             </p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {DEMO_DATASETS.map((d) => (
@@ -171,9 +160,9 @@ export default function UploadPage() {
                   onClick={() => onDemoClick(d.filename)}
                   className="rounded-lg border border-dome-border bg-dome-elevated px-3 py-3 text-left transition-colors hover:border-dome-border-accent hover:bg-dome-surface"
                 >
-                  <p className="text-sm font-medium text-dome-text">{d.label}</p>
+                  <p className="text-sm font-medium text-dome-text">{t.upload.demos[d.key].label}</p>
                   <p className="mt-0.5 font-mono text-[10px] text-dome-muted">
-                    {d.description}
+                    {t.upload.demoRows(d.rows.toLocaleString(intl), t.upload.demos[d.key].domain)}
                   </p>
                 </button>
               ))}

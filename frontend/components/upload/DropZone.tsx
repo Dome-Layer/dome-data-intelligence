@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from 'react'
 import type { ParsedFile } from '@/lib/types'
 import { parseFile } from '@/lib/fileParser'
+import { describeError, useT } from '@/lib/i18n'
 
 interface DropZoneProps {
   onParsed: (file: ParsedFile) => void
@@ -15,6 +16,7 @@ const ACCEPT = '.csv,.xlsx,.xls,.xlsm,.xlsb'
 export default function DropZone({ onParsed, onError, disabled }: DropZoneProps) {
   const [isDragging, setIsDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const t = useT()
 
   const handle = useCallback(
     async (file: File) => {
@@ -22,10 +24,10 @@ export default function DropZone({ onParsed, onError, disabled }: DropZoneProps)
         const parsed = await parseFile(file)
         onParsed(parsed)
       } catch (err) {
-        onError(err instanceof Error ? err.message : 'Failed to parse file')
+        onError(describeError(t, err, t.errors.parseFailed))
       }
     },
-    [onParsed, onError],
+    [onParsed, onError, t],
   )
 
   const onDrop = useCallback(
@@ -88,18 +90,18 @@ export default function DropZone({ onParsed, onError, disabled }: DropZoneProps)
 
       <div className="text-center">
         <p className="text-base font-medium text-dome-text">
-          {isDragging ? 'Drop it here' : 'Drop your spreadsheet here'}
+          {isDragging ? t.upload.dropActive : t.upload.drop}
         </p>
         <p className="mt-1 text-sm text-dome-muted">
           CSV · XLSX · XLS · XLSM · XLSB
         </p>
         <p className="mt-1 text-xs text-dome-muted">
-          Up to 50 MB · Raw rows never leave your browser
+          {t.upload.limits}
         </p>
       </div>
 
       <span className="rounded-lg border border-dome-border bg-dome-elevated px-4 py-2 text-sm font-medium text-dome-text transition-colors hover:border-dome-border-accent hover:text-dome-accent">
-        Browse files
+        {t.upload.browse}
       </span>
 
       <input

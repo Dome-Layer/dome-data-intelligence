@@ -3,21 +3,28 @@
 import RuleBadge from '@/components/ui/RuleBadge'
 import { fmtValue } from './types'
 import type { ChartProps } from './types'
+import { chartTitle, useIntlLocale, useT } from '@/lib/i18n'
 
 const MAX_ROWS = 20
 
-function fmtCell(val: string | number | null | undefined, type: string | undefined, unit: string | null | undefined): string {
+function fmtCell(
+  val: string | number | null | undefined,
+  type: string | undefined,
+  unit: string | null | undefined,
+  intl: string,
+  na: string,
+): string {
   if (val === null || val === undefined) return ''
 
   if (type === 'metric') {
     const n = Number(val)
-    return isFinite(n) ? fmtValue(n, unit) : String(val)
+    return isFinite(n) ? fmtValue(n, unit, intl, na) : String(val)
   }
 
   if (type === 'date') {
     const d = new Date(String(val))
     if (!isNaN(d.getTime())) {
-      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+      return d.toLocaleDateString(intl, { day: '2-digit', month: 'short', year: 'numeric' })
     }
   }
 
@@ -25,10 +32,12 @@ function fmtCell(val: string | number | null | undefined, type: string | undefin
 }
 
 export default function SummaryTable({ chart, rows, classifications }: ChartProps) {
+  const t = useT()
+  const intl = useIntlLocale()
   if (rows.length === 0) {
     return (
       <div className="rounded-lg border border-dome-border bg-dome-surface p-4 shadow-sm">
-        <p className="text-sm text-dome-muted">No data</p>
+        <p className="text-sm text-dome-muted">{t.charts.noData}</p>
       </div>
     )
   }
@@ -43,9 +52,9 @@ export default function SummaryTable({ chart, rows, classifications }: ChartProp
     <div className="rounded-lg border border-dome-border bg-dome-surface p-4 shadow-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
         <RuleBadge ruleId={chart.rule_id} triggered />
-        <span className="text-[11px] text-dome-muted">Summary Table</span>
+        <span className="text-[11px] text-dome-muted">{t.charts.kind.summary_table}</span>
       </div>
-      <p className="mb-1 truncate text-sm font-semibold text-dome-text">{chart.title}</p>
+      <p className="mb-1 truncate text-sm font-semibold text-dome-text">{chartTitle(t, chart, classifications)}</p>
       <p className="mb-3 text-xs text-dome-muted">
         Top {Math.min(MAX_ROWS, rows.length)} of {rows.length} rows · {columns.length} columns
       </p>
@@ -82,7 +91,7 @@ export default function SummaryTable({ chart, rows, classifications }: ChartProp
                 {columns.map((col) => {
                   const val = row[col]
                   const meta = colMeta[col]
-                  const formatted = fmtCell(val, meta?.type, meta?.unit)
+                  const formatted = fmtCell(val, meta?.type, meta?.unit, intl, t.notAvailable)
                   const isNumeric = meta?.type === 'metric'
                   return (
                     <td
@@ -92,7 +101,7 @@ export default function SummaryTable({ chart, rows, classifications }: ChartProp
                         isNumeric ? 'text-right font-mono text-dome-text' : 'text-dome-text',
                       ].join(' ')}
                     >
-                      {formatted || <span className="text-dome-muted">N/A</span>}
+                      {formatted || <span className="text-dome-muted">{t.notAvailable}</span>}
                     </td>
                   )
                 })}

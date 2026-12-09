@@ -6,7 +6,12 @@ from dome_core.llm.retry import with_retry
 
 from app.core.config import Settings
 from app.core.logging import get_logger
-from app.core.prompts import CLASSIFIER_SYSTEM_PROMPT, QA_SYSTEM_PROMPT
+from app.core.prompts import (
+    CLASSIFIER_SYSTEM_PROMPT,
+    QA_SYSTEM_PROMPT,
+    classifier_language_instruction,
+    qa_language_instruction,
+)
 from app.models.schemas import ColumnClassification, ColumnSummary, ConversationTurn
 from app.providers.base import LLMProvider
 
@@ -21,6 +26,7 @@ class ClaudeProvider(LLMProvider):
     async def classify_columns(
         self,
         column_summary: list[ColumnSummary],
+        output_language: str = "en",
     ) -> list[ColumnClassification]:
         col_data = [col.model_dump() for col in column_summary]
         user_message = f"Classify these columns:\n\n{json.dumps(col_data, indent=2)}"
@@ -29,7 +35,7 @@ class ClaudeProvider(LLMProvider):
             self.client.messages.create,
             model=self._model,
             max_tokens=2048,
-            system=CLASSIFIER_SYSTEM_PROMPT,
+            system=CLASSIFIER_SYSTEM_PROMPT + classifier_language_instruction(output_language),
             messages=[{"role": "user", "content": user_message}],
         )
 
@@ -44,6 +50,7 @@ class ClaudeProvider(LLMProvider):
         classifications: list[ColumnClassification],
         conversation_history: list[ConversationTurn],
         data_context: str = "",
+        output_language: str = "en",
     ) -> dict:
         col_summary_text = json.dumps([c.model_dump() for c in column_summary], indent=2)
         class_text = json.dumps([c.model_dump() for c in classifications], indent=2)
@@ -60,7 +67,7 @@ class ClaudeProvider(LLMProvider):
             column_summary=col_summary_text,
             classifications=class_text,
             data_context_block=data_context_block,
-        )
+        ) + qa_language_instruction(output_language)
 
         messages = [{"role": turn.role, "content": turn.content} for turn in conversation_history]
         messages.append({"role": "user", "content": question})

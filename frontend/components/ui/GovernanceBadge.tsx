@@ -1,16 +1,12 @@
+'use client'
+
 import type { GovernanceEvent } from '@/lib/types'
 import RuleBadge from './RuleBadge'
+import { useIntlLocale, useT } from '@/lib/i18n'
 
 interface GovernanceBadgeProps {
   event: GovernanceEvent
   className?: string
-}
-
-const HIL_LABELS: Record<string, string> = {
-  not_required:  'Auto',
-  recommended:   'Review recommended',
-  required:      'Human review required',
-  completed:     'Reviewed',
 }
 
 const HIL_COLOURS: Record<string, string> = {
@@ -24,7 +20,9 @@ export default function GovernanceBadge({
   event,
   className = '',
 }: GovernanceBadgeProps) {
-  const ts = new Date(event.timestamp).toLocaleString('en-GB', {
+  const t = useT()
+  const intl = useIntlLocale()
+  const ts = new Date(event.timestamp).toLocaleString(intl, {
     dateStyle: 'short',
     timeStyle: 'medium',
   })
@@ -47,13 +45,13 @@ export default function GovernanceBadge({
         {/* Confidence */}
         {event.confidence !== null && (
           <span className="rounded bg-dome-elevated px-1.5 py-0.5 font-mono text-dome-text ring-1 ring-dome-border">
-            {Math.round(event.confidence * 100)}% confidence
+            {t.confidence(event.confidence.toLocaleString(intl, { style: 'percent' }))}
           </span>
         )}
 
         {/* Human-in-loop */}
         <span className={['font-medium', HIL_COLOURS[event.human_in_loop] ?? 'text-dome-muted'].join(' ')}>
-          {HIL_LABELS[event.human_in_loop] ?? event.human_in_loop}
+          {t.humanInLoop[event.human_in_loop] ?? event.human_in_loop}
         </span>
 
         {/* Rules triggered */}

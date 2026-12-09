@@ -12,6 +12,7 @@ class OllamaProvider(LLMProvider):
     async def classify_columns(
         self,
         column_summary: list[ColumnSummary],
+        output_language: str = "en",
     ) -> list[ColumnClassification]:
         raise NotImplementedError("OllamaProvider is not yet implemented")
 
@@ -21,5 +22,7 @@ class OllamaProvider(LLMProvider):
         column_summary: list[ColumnSummary],
         classifications: list[ColumnClassification],
         conversation_history: list[ConversationTurn],
+        data_context: str = "",
+        output_language: str = "en",
     ) -> dict:
         raise NotImplementedError("OllamaProvider is not yet implemented")

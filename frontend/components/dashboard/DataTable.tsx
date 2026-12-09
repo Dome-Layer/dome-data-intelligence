@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react'
 import type { DataRow, ColumnClassification } from '@/lib/types'
+import { useIntlLocale, useT } from '@/lib/i18n'
 
 interface DataTableProps {
   rows: DataRow[]
@@ -60,6 +61,7 @@ function MultiSelect({ allValues, selected, onChange, isHighlighted }: MultiSele
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const containerRef = useRef<HTMLDivElement>(null)
+  const t = useT()
 
   useEffect(() => {
     if (!open) return
@@ -90,10 +92,10 @@ function MultiSelect({ allValues, selected, onChange, isHighlighted }: MultiSele
 
   const label =
     selected.size === 0
-      ? 'All'
+      ? t.table.all
       : selected.size === 1
-      ? [...selected][0] || '(empty)'
-      : `${selected.size} selected`
+      ? [...selected][0] || t.table.empty
+      : t.table.selected(selected.size)
 
   return (
     <div ref={containerRef} className="relative w-full min-w-[80px]">
@@ -121,7 +123,7 @@ function MultiSelect({ allValues, selected, onChange, isHighlighted }: MultiSele
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search values…"
+              placeholder={t.table.searchValues}
               autoFocus
               className="w-full rounded border border-dome-border bg-dome-elevated px-2 py-1 font-mono text-xs text-dome-text placeholder:text-dome-tertiary focus:border-dome-border-accent focus:outline-none"
             />
@@ -129,7 +131,7 @@ function MultiSelect({ allValues, selected, onChange, isHighlighted }: MultiSele
 
           <div className="max-h-52 overflow-y-auto border-t border-dome-border">
             {visible.length === 0 ? (
-              <p className="px-3 py-2 font-mono text-xs text-dome-tertiary">No matches</p>
+              <p className="px-3 py-2 font-mono text-xs text-dome-tertiary">{t.table.noMatches}</p>
             ) : (
               visible.map((v) => (
                 <label
@@ -142,7 +144,7 @@ function MultiSelect({ allValues, selected, onChange, isHighlighted }: MultiSele
                     onChange={() => toggle(v)}
                     className="accent-dome-accent"
                   />
-                  <span className="truncate">{v || '(empty)'}</span>
+                  <span className="truncate">{v || t.table.empty}</span>
                 </label>
               ))
             )}
@@ -154,7 +156,7 @@ function MultiSelect({ allValues, selected, onChange, isHighlighted }: MultiSele
                 onClick={() => { onChange(new Set()); setOpen(false); setSearch('') }}
                 className="w-full rounded border border-dome-warning-border py-1 font-mono text-xs text-dome-warning hover:bg-dome-warning-subtle"
               >
-                Clear ({selected.size})
+                {t.table.clear(selected.size)}
               </button>
             </div>
           )}
@@ -175,6 +177,7 @@ interface RangeFilterProps {
 }
 
 function RangeFilter({ min, max, onMin, onMax, isHighlighted }: RangeFilterProps) {
+  const t = useT()
   return (
     <div
       className={[
@@ -186,15 +189,17 @@ function RangeFilter({ min, max, onMin, onMax, isHighlighted }: RangeFilterProps
         type="number"
         value={min}
         onChange={(e) => onMin(e.target.value)}
-        placeholder="Min"
+        placeholder={t.table.min}
+        aria-label={t.table.min}
         className="w-[64px] rounded border border-dome-border bg-dome-elevated px-1.5 py-0.5 font-mono text-xs text-dome-text placeholder:text-dome-tertiary focus:border-dome-border-accent focus:outline-none"
       />
-      <span className="text-xs text-dome-tertiary">to</span>
+      <span className="text-xs text-dome-tertiary">{t.table.to}</span>
       <input
         type="number"
         value={max}
         onChange={(e) => onMax(e.target.value)}
-        placeholder="Max"
+        placeholder={t.table.max}
+        aria-label={t.table.max}
         className="w-[64px] rounded border border-dome-border bg-dome-elevated px-1.5 py-0.5 font-mono text-xs text-dome-text placeholder:text-dome-tertiary focus:border-dome-border-accent focus:outline-none"
       />
     </div>
@@ -210,6 +215,9 @@ export default function DataTable({
   showCsvDownload = false,
   classifications,
 }: DataTableProps) {
+  const t = useT()
+  const intl = useIntlLocale()
+  const n = (v: number) => v.toLocaleString(intl)
   const [page, setPage] = useState(0)
   const [sort, setSort] = useState<{ column: string; direction: 'asc' | 'desc' } | null>(null)
   const [filters, setFilters] = useState<Record<string, ColumnFilter>>({})
@@ -342,8 +350,8 @@ export default function DataTable({
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium uppercase tracking-widest text-dome-muted">
           {hasActiveFilters
-            ? `${filtered.length.toLocaleString()} of ${rows.length.toLocaleString()} rows`
-            : `${rows.length.toLocaleString()} rows`}
+            ? t.table.filteredRows(n(filtered.length), n(rows.length))
+            : t.table.rows(n(rows.length))}
         </span>
         <div className="flex items-center gap-2">
           {hasActiveFilters && (
@@ -351,7 +359,7 @@ export default function DataTable({
               onClick={clearFilters}
               className="rounded border border-dome-warning-border px-3 py-1 text-xs text-dome-warning hover:border-dome-border-accent hover:text-dome-text"
             >
-              Clear filters
+              {t.table.clearFilters}
             </button>
           )}
           {showCsvDownload && (
@@ -359,14 +367,19 @@ export default function DataTable({
               onClick={downloadCSV}
               className="rounded border border-dome-border px-3 py-1 text-xs text-dome-muted hover:border-dome-border-accent hover:text-dome-accent"
             >
-              {hasActiveFilters ? 'Download filtered CSV' : 'Download CSV'}
+              {hasActiveFilters ? t.table.downloadFiltered : t.table.download}
             </button>
           )}
         </div>
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-lg border border-dome-border">
+      <div
+        className="overflow-x-auto rounded-lg border border-dome-border"
+        tabIndex={0}
+        role="region"
+        aria-label={t.table.tableLabel}
+      >
         <table className="w-full text-sm">
           <thead>
             {/* Column headers */}
@@ -434,7 +447,8 @@ export default function DataTable({
                         type="text"
                         value={f?.mode === 'text' ? f.value : ''}
                         onChange={(e) => setFilter(col, { mode: 'text', value: e.target.value })}
-                        placeholder="Filter…"
+                        placeholder={t.table.filter}
+                        aria-label={`${t.table.filter} ${col}`}
                         className="w-full min-w-[80px] rounded border border-dome-border bg-dome-elevated px-2 py-0.5 font-mono text-xs text-dome-text placeholder:text-dome-tertiary focus:border-dome-border-accent focus:outline-none"
                       />
                     )}
@@ -450,7 +464,7 @@ export default function DataTable({
                   colSpan={columns.length}
                   className="px-3 py-6 text-center font-mono text-xs text-dome-muted"
                 >
-                  No rows match the current filters.
+                  {t.table.noRowsMatch}
                 </td>
               </tr>
             ) : (
@@ -470,7 +484,7 @@ export default function DataTable({
                         ].join(' ')}
                       >
                         {row[col] == null ? (
-                          <span className="text-dome-tertiary">N/A</span>
+                          <span className="text-dome-tertiary">{t.notAvailable}</span>
                         ) : (
                           String(row[col])
                         )}
@@ -488,7 +502,7 @@ export default function DataTable({
       {filtered.length > 0 && (
         <div className="flex items-center justify-between">
           <span className="font-mono text-xs text-dome-muted">
-            Showing {startRow} to {endRow} of {filtered.length.toLocaleString()} rows
+            {t.table.showing(n(startRow), n(endRow), n(filtered.length))}
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -496,14 +510,14 @@ export default function DataTable({
               disabled={page === 0}
               className="rounded border border-dome-border px-2.5 py-1 text-xs text-dome-muted disabled:opacity-40 hover:border-dome-border-accent hover:text-dome-text"
             >
-              Prev
+              {t.table.prev}
             </button>
             <button
               onClick={() => setPage((p) => p + 1)}
               disabled={page >= totalPages - 1}
               className="rounded border border-dome-border px-2.5 py-1 text-xs text-dome-muted disabled:opacity-40 hover:border-dome-border-accent hover:text-dome-text"
             >
-              Next
+              {t.table.next}
             </button>
           </div>
         </div>

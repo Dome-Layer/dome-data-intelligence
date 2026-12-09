@@ -1,17 +1,12 @@
+'use client'
+
+import { useT } from '@/lib/i18n'
+import type { RuleId } from '@/lib/messages'
+
 interface RuleBadgeProps {
   ruleId: string
   triggered?: boolean
   className?: string
-}
-
-const RULE_META: Record<string, { name: string; desc: string }> = {
-  'R-01': { name: 'Line chart',     desc: 'Trend over time' },
-  'R-02': { name: 'Bar chart',      desc: 'Category comparison' },
-  'R-03': { name: 'KPI card',       desc: 'Key metric summary' },
-  'R-04': { name: 'Histogram',      desc: 'Value distribution' },
-  'R-05': { name: 'Donut chart',    desc: 'Part-of-whole breakdown' },
-  'R-06': { name: 'Summary table',  desc: 'Top rows preview' },
-  'R-07': { name: 'Scatter plot',   desc: 'Correlation between metrics' },
 }
 
 export default function RuleBadge({
@@ -19,7 +14,8 @@ export default function RuleBadge({
   triggered = false,
   className = '',
 }: RuleBadgeProps) {
-  const meta = RULE_META[ruleId]
+  const t = useT()
+  const meta = t.rules[ruleId as RuleId] as { name: string; desc: string } | undefined
   const label = meta?.name ?? ruleId
   const title = meta ? `${meta.name}: ${meta.desc}` : ruleId
 
