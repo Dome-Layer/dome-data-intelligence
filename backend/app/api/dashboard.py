@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
-from app.core.auth import require_api_key, verify_bearer_optional, verify_session_id
+from app.core.auth import get_current_user, require_api_key, verify_session_id
 from app.core.config import get_llm_provider
 from app.core.db import get_supabase_client
 from app.core.logging import get_logger
@@ -20,7 +20,11 @@ limiter = Limiter(key_func=get_remote_address)
     "/dashboard", response_model=DashboardResponse, dependencies=[Depends(require_api_key)]
 )
 @limiter.limit("10/minute")
-async def generate_dashboard(request: Request, body: DashboardRequest) -> DashboardResponse:
+async def generate_dashboard(
+    request: Request,
+    body: DashboardRequest,
+    user: dict = Depends(get_current_user),
+) -> DashboardResponse:
     # Verify the HMAC-signed session token before doing any work
     session_uuid = verify_session_id(body.session_id)
 
@@ -66,9 +70,8 @@ async def generate_dashboard(request: Request, body: DashboardRequest) -> Dashbo
         charts=charts,
         row_count=row_count,
         filename=filename,
-        # Anonymous use is allowed; a signed-in caller is recorded so the audit
-        # trail can answer "who ran this" (Sprint C item 4).
-        user_id=verify_bearer_optional(request),
+        # Recorded so the audit trail can answer "who ran this" (Sprint C item 4).
+        user_id=user["user_id"],
         output_language=body.output_language,
     )
     log_governance_event(governance)
