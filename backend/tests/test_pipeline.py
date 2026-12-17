@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from app.core.auth import sign_session_id
 from app.main import app
 from app.models.schemas import ColumnClassification, ColumnType
+from tests.conftest import TEST_USER_ID
 
 client = TestClient(app)
 
@@ -226,15 +227,12 @@ def test_dashboard_governance_shape(mock_provider_factory, mock_db_factory):
     assert gov["workflow_run_id"] is None
 
 
-_TEST_USER_ID = "6f1d2c3b-0000-4000-8000-000000000001"
+_TEST_USER_ID = TEST_USER_ID
 
 
-@patch("app.api.dashboard.verify_bearer_optional", return_value=_TEST_USER_ID)
 @patch("app.api.dashboard.get_supabase_client")
 @patch("app.api.dashboard.get_llm_provider")
-def test_dashboard_governance_records_signed_in_user(
-    mock_provider_factory, mock_db_factory, _mock_verify
-):
+def test_dashboard_governance_records_signed_in_user(mock_provider_factory, mock_db_factory):
     """A signed-in run must carry user_id into governance_events (Sprint C item 4):
     until 2026-10-01 every Data Intelligence event was written without one."""
     mock_db = MagicMock()
@@ -262,10 +260,9 @@ def test_dashboard_governance_records_signed_in_user(
     assert inserted and inserted[0]["user_id"] == _TEST_USER_ID
 
 
-@patch("app.api.qa.verify_bearer_optional", return_value=_TEST_USER_ID)
 @patch("app.api.qa.get_supabase_client")
 @patch("app.api.qa.get_llm_provider")
-def test_qa_governance_records_signed_in_user(mock_provider_factory, mock_db_factory, _mock_verify):
+def test_qa_governance_records_signed_in_user(mock_provider_factory, mock_db_factory):
     mock_db_factory.return_value = None
     mock_llm = MagicMock()
     mock_llm.answer_question = AsyncMock(
@@ -289,7 +286,7 @@ def test_qa_governance_records_signed_in_user(mock_provider_factory, mock_db_fac
 
 
 def test_no_bearer_means_no_user():
-    """No Authorization header: the run is recorded without a user (anonymous use stays allowed)."""
+    """The optional helper (saved dashboards build their own 401 on it) returns None."""
     from starlette.requests import Request
 
     from app.core.auth import verify_bearer_optional

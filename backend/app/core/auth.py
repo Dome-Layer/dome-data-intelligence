@@ -32,7 +32,8 @@ def _verify_token(token: str) -> Principal:
 
 def verify_bearer_optional(request: Request) -> Optional[str]:
     """Return the user_id from a Bearer token, or None when the header is
-    absent or the token is invalid (for opt-in / anonymous flows)."""
+    absent or the token is invalid. The caller must refuse None itself, so new
+    routes should depend on get_current_user instead."""
     auth_header = request.headers.get("Authorization", "")
     if not auth_header.startswith("Bearer "):
         return None

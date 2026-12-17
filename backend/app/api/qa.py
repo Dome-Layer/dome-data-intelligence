@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
-from app.core.auth import require_api_key, verify_bearer_optional, verify_session_id
+from app.core.auth import get_current_user, require_api_key, verify_session_id
 from app.core.config import get_llm_provider
 from app.core.db import get_supabase_client
 from app.core.house_style import strip_dashes
@@ -27,7 +27,11 @@ _MAX_DATA_CONTEXT_LEN = 32_000  # ~8k tokens; prevents runaway prompt size
 
 @router.post("/qa", response_model=QAResponse, dependencies=[Depends(require_api_key)])
 @limiter.limit("10/minute")
-async def answer_question(request: Request, body: QARequest) -> QAResponse:
+async def answer_question(
+    request: Request,
+    body: QARequest,
+    user: dict = Depends(get_current_user),
+) -> QAResponse:
     if not body.question.strip():
         raise HTTPException(status_code=422, detail="Question must not be empty")
     if len(body.question) > _MAX_QUESTION_LEN:
@@ -97,7 +101,7 @@ async def answer_question(request: Request, body: QARequest) -> QAResponse:
         columns_referenced=columns_referenced,
         history_turns=len(body.conversation_history),
         confidence=confidence,
-        user_id=verify_bearer_optional(request),
+        user_id=user["user_id"],
         output_language=body.output_language,
     )
     log_governance_event(governance)

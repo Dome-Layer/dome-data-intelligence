@@ -1,11 +1,10 @@
 import uuid
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
-from app.core.auth import require_api_key, sign_session_id, verify_bearer_optional
+from app.core.auth import get_current_user, require_api_key, sign_session_id
 from app.core.config import get_settings
 from app.core.db import get_supabase_client
 from app.core.logging import get_logger
@@ -15,17 +14,6 @@ from app.services.parser import validate_column_summary
 router = APIRouter()
 logger = get_logger("api.upload")
 limiter = Limiter(key_func=get_remote_address)
-
-
-async def get_optional_user_id(request: Request) -> Optional[str]:
-    """Extract user_id from the SSO Bearer token if present.
-
-    Used to link anonymous Data Intelligence sessions to an authenticated
-    DOME Platform user when the dome_auth_token SSO cookie is forwarded by
-    the frontend. Falls back to None (anonymous session) if no valid token.
-    The token is verified locally via dome-core (verify_bearer_optional).
-    """
-    return verify_bearer_optional(request)
 
 
 @router.post(
@@ -38,7 +26,7 @@ async def get_optional_user_id(request: Request) -> Optional[str]:
 async def upload_summary(
     request: Request,
     body: UploadRequest,
-    user_id: Optional[str] = Depends(get_optional_user_id),
+    user: dict = Depends(get_current_user),
 ) -> UploadResponse:
     settings = get_settings()
 
@@ -64,9 +52,8 @@ async def upload_summary(
                 "filename": body.filename,
                 "row_count": body.row_count,
                 "column_summary": [c.model_dump() for c in columns],
+                "user_id": user["user_id"],
             }
-            if user_id:
-                row["user_id"] = user_id
             db.table("sessions").insert(row).execute()
         except Exception as exc:
             logger.warning("supabase_insert_failed", error=str(exc))
@@ -78,7 +65,6 @@ async def upload_summary(
         row_count=body.row_count,
         column_count=len(columns),
         warnings=len(warnings),
-        authenticated=user_id is not None,
     )
 
     return UploadResponse(
