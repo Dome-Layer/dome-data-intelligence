@@ -110,7 +110,7 @@ Never commit real secrets. `.env` files are gitignored; `.env.example` files are
 ```
 dome-data-intelligence/
 ├── README.md                    This file
-├── LICENSE                      CC BY-NC 4.0
+├── LICENSE                      All rights reserved
 ├── SECURITY.md                  Vulnerability disclosure
 ├── backend/
 │   ├── app/
@@ -142,6 +142,6 @@ dome-data-intelligence/
 | Privacy and data queries | privacy@domelayer.com |
 | Security vulnerabilities | security@domelayer.com (see [SECURITY.md](./SECURITY.md)) |
 
-## License
+## Licence
 
-[CC BY-NC 4.0](LICENSE) — free to view and fork for non-commercial use.
+All rights reserved, Francesco Prodomo. See [LICENSE](LICENSE), which also covers copies obtained earlier under CC BY-NC 4.0.
